@@ -37,6 +37,7 @@ Both are 6-column 42-key splits and share the same Miryoku 42-key mapping.
 | `miryoku/mapping/42/corne.h` | All 6 outer pinky keys (were `&none`): top = Witch (`U_WITCH_L`/`_R`), home = Mouseless (`U_MOUSELESS_L`/`_R`), bottom = momentary WINDOW layer (`U_WIN_MO`, both halves) for window mgmt — on **all layers**, both keyboards |
 | `miryoku/miryoku_babel/miryoku_layer_list.h` | Added `WINDOW` layer (index 10) for tiling-WM (Amethyst) control |
 | `config/corne.keymap` | Stock Miryoku Corne keymap (used for Typeractive Corne) |
+| `config/corne.conf` | Bluetooth stability: +8 dBm TX power, 2M PHY off (Typeractive Corne, both halves) |
 | `config/corneish_zen.keymap` | Stock Miryoku Corne-ish Zen keymap |
 
 ### Tunable knobs (in `miryoku/custom_config.h`)
@@ -395,6 +396,15 @@ every capital.
    `custom_config.h` (`U_WIN_MIN`/`_MAX`/`_CLOSE`). The layer is compiled for all
    boards but only reachable on the 42-key Corne/Zen (the 36-key minidox has no
    outer column, so it's an inert spare layer there).
+
+16. **Bluetooth stability for the Typeractive Corne (`config/corne.conf`).**
+   The Corne was unreliable over Bluetooth but fine plugged in (USB output
+   bypasses the host BLE link), so two documented ZMK fixes are applied to both
+   halves: `CONFIG_BT_CTLR_TX_PWR_PLUS_8=y` raises TX power from 0 dBm to the
+   nRF52840 max of +8 dBm, which helps both the host link and the split link,
+   and `CONFIG_ZMK_BLE_EXPERIMENTAL_CONN=y` disables 2M PHY, which some host
+   chipsets (including Broadcom in Macs) handle badly. Flash **both** halves.
+   The Corne-ish Zen is unchanged.
 
 ### Known tradeoff
 Positional HRMs mean **same-hand modified keypresses no longer register the
