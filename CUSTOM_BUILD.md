@@ -37,7 +37,7 @@ Both are 6-column 42-key splits and share the same Miryoku 42-key mapping.
 | `miryoku/mapping/42/corne.h` | All 6 outer pinky keys (were `&none`): top = Witch (`U_WITCH_L`/`_R`), home = Mouseless (`U_MOUSELESS_L`/`_R`), bottom = momentary WINDOW layer (`U_WIN_MO`, both halves) for window mgmt — on **all layers**, both keyboards |
 | `miryoku/miryoku_babel/miryoku_layer_list.h` | Added `WINDOW` layer (index 10) for tiling-WM (Amethyst) control |
 | `config/corne.keymap` | Stock Miryoku Corne keymap (used for Typeractive Corne) |
-| `config/corne.conf` | Bluetooth stability: +8 dBm TX power, 2M PHY off (Typeractive Corne, both halves) |
+| `config/corne.conf` | Typeractive Corne, both halves: +8 dBm TX power and stock eager debouncing (1 ms press / 10 ms release), as in Typeractive's config |
 | `config/corneish_zen.keymap` | Stock Miryoku Corne-ish Zen keymap |
 
 ### Tunable knobs (in `miryoku/custom_config.h`)
@@ -397,14 +397,20 @@ every capital.
    boards but only reachable on the 42-key Corne/Zen (the 36-key minidox has no
    outer column, so it's an inert spare layer there).
 
-16. **Bluetooth stability for the Typeractive Corne (`config/corne.conf`).**
-   The Corne was unreliable over Bluetooth but fine plugged in (USB output
-   bypasses the host BLE link), so two documented ZMK fixes are applied to both
-   halves: `CONFIG_BT_CTLR_TX_PWR_PLUS_8=y` raises TX power from 0 dBm to the
-   nRF52840 max of +8 dBm, which helps both the host link and the split link,
-   and `CONFIG_ZMK_BLE_EXPERIMENTAL_CONN=y` disables 2M PHY, which some host
-   chipsets (including Broadcom in Macs) handle badly. Flash **both** halves.
-   The Corne-ish Zen is unchanged.
+16. **Typeractive Corne matched to Typeractive's stock config
+   (`config/corne.conf`).** The Corne disconnected and repeated keys on our
+   firmware but was solid on Typeractive's stock firmware
+   (`typeractivexyz/corne-wireless-view-zmk-config`), which uses the same ZMK
+   v0.3.0 commit. Their config differs in only a few settings, and
+   `corne.conf` now mirrors the relevant ones for both halves:
+   `CONFIG_BT_CTLR_TX_PWR_PLUS_8=y` (+8 dBm TX power) and eager debouncing,
+   `CONFIG_ZMK_KSCAN_DEBOUNCE_PRESS_MS=1` /
+   `CONFIG_ZMK_KSCAN_DEBOUNCE_RELEASE_MS=10` (ZMK default is 5/5). The 10 ms
+   release window filters switch chatter that shows up as repeated keys. An
+   earlier `CONFIG_ZMK_BLE_EXPERIMENTAL_CONN=y` (2M PHY off) was dropped
+   because stock leaves 2M PHY on and is reliable; ZMK Studio, the other stock
+   difference, is not needed. Flash **both** halves. The Zen and Toucan are
+   unchanged.
 
 ### Known tradeoff
 Positional HRMs mean **same-hand modified keypresses no longer register the
