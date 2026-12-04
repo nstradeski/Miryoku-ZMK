@@ -38,6 +38,7 @@ Both are 6-column 42-key splits and share the same Miryoku 42-key mapping.
 | `miryoku/miryoku_babel/miryoku_layer_list.h` | Added `WINDOW` layer (index 10) for tiling-WM (Amethyst) control |
 | `config/corne.keymap` | Stock Miryoku Corne keymap (used for Typeractive Corne) |
 | `config/corne.conf` | Typeractive Corne, both halves: +8 dBm TX power and stock eager debouncing (1 ms press / 10 ms release), as in Typeractive's config |
+| `config/corneish_zen.conf` | Corne-ish Zen, both halves: deep sleep off (`CONFIG_ZMK_SLEEP=n`) |
 | `config/corneish_zen.keymap` | Stock Miryoku Corne-ish Zen keymap |
 
 ### Tunable knobs (in `miryoku/custom_config.h`)
@@ -411,6 +412,15 @@ every capital.
    because stock leaves 2M PHY on and is reliable; ZMK Studio, the other stock
    difference, is not needed. Flash **both** halves. The Zen and Toucan are
    unchanged.
+
+17. **Deep sleep off on the Corne-ish Zen (`config/corneish_zen.conf`).** The
+   Zen's board defconfig enables deep sleep, and in our builds it used ZMK's
+   15-minute default: the board's own 1-hour `corneish_zen.conf` is not merged
+   when building with `ZMK_CONFIG` (the CI log lists only `prj.conf` and
+   `pointing.conf`). Waking cost a swallowed keypress plus a reconnect, so
+   `CONFIG_ZMK_SLEEP=n` turns it off for both halves. Trade-off: the battery
+   drains faster, including while unused. The e-ink displays still blank on
+   idle, which is separate. The Corne and Toucan are unchanged.
 
 ### Known tradeoff
 Positional HRMs mean **same-hand modified keypresses no longer register the
