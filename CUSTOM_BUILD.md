@@ -37,8 +37,8 @@ Both are 6-column 42-key splits and share the same Miryoku 42-key mapping.
 | `miryoku/mapping/42/corne.h` | All 6 outer pinky keys (were `&none`): top = Witch (`U_WITCH_L`/`_R`), home = Mouseless (`U_MOUSELESS_L`/`_R`), bottom = momentary WINDOW layer (`U_WIN_MO`, both halves) for window mgmt — on **all layers**, both keyboards |
 | `miryoku/miryoku_babel/miryoku_layer_list.h` | Added `WINDOW` layer (index 10) for tiling-WM (Amethyst) control |
 | `config/corne.keymap` | Stock Miryoku Corne keymap (used for Typeractive Corne) |
-| `config/corne.conf` | Typeractive Corne, both halves: +8 dBm TX power and stock eager debouncing (1 ms press / 10 ms release), as in Typeractive's config |
-| `config/corneish_zen.conf` | Corne-ish Zen, both halves: deep sleep off (`CONFIG_ZMK_SLEEP=n`) |
+| `config/corne.conf` | Typeractive Corne, both halves: +8 dBm TX power and stock eager debouncing (1 ms press / 10 ms release), as in Typeractive's config; deep sleep after 3 h idle |
+| `config/corneish_zen.conf` | Corne-ish Zen, both halves: deep sleep after 3 h idle (was ZMK's 15 min default) |
 | `config/corneish_zen.keymap` | Stock Miryoku Corne-ish Zen keymap |
 
 ### Tunable knobs (in `miryoku/custom_config.h`)
@@ -413,14 +413,23 @@ every capital.
    difference, is not needed. Flash **both** halves. The Zen and Toucan are
    unchanged.
 
-17. **Deep sleep off on the Corne-ish Zen (`config/corneish_zen.conf`).** The
-   Zen's board defconfig enables deep sleep, and in our builds it used ZMK's
-   15-minute default: the board's own 1-hour `corneish_zen.conf` is not merged
-   when building with `ZMK_CONFIG` (the CI log lists only `prj.conf` and
-   `pointing.conf`). Waking cost a swallowed keypress plus a reconnect, so
-   `CONFIG_ZMK_SLEEP=n` turns it off for both halves. Trade-off: the battery
-   drains faster, including while unused. The e-ink displays still blank on
-   idle, which is separate. The Corne and Toucan are unchanged.
+17. **Deep sleep after 3 hours idle on the Zen and the Corne
+   (`config/corneish_zen.conf`, `config/corne.conf`).** The Zen's board
+   defconfig enables deep sleep, but in our builds it used ZMK's 15-minute
+   default: the board's own 1-hour `corneish_zen.conf` is not merged when
+   building with `ZMK_CONFIG` (the CI log lists only `prj.conf` and
+   `pointing.conf`), so it slept constantly. The Corne had no deep sleep at all
+   (off by default on nice!nano, and commented out in Typeractive's stock
+   config). Turning sleep off was tried on the Zen, but a split keyboard's
+   left/central half advertises non-stop while its host is away, and a day
+   away from the Mac drained the Corne's left half flat. Both now set
+   `CONFIG_ZMK_SLEEP=y` and `CONFIG_ZMK_IDLE_SLEEP_TIMEOUT=10800000`: long
+   enough to ride through a working day, short enough to catch nights and days
+   away. The keyboards have no wall clock, and deep sleep stops the timers, so
+   time-of-day scheduling is not possible; an idle timeout is the only option.
+   The first keypress after sleep only wakes the half, then it reconnects. The
+   Zen's e-ink displays still blank on idle, which is separate. The Toucan is
+   unchanged (it has its own 1-hour timeout in `toucan_left.conf`).
 
 ### Known tradeoff
 Positional HRMs mean **same-hand modified keypresses no longer register the
