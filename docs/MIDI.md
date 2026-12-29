@@ -73,7 +73,8 @@ disconnect it, so you can flip between typing and playing freely.
 The Toucan's left screen uses the same **Miryoku Strata** design as the
 Corne and Zen (`modules/miryoku-strata`). Top to bottom: connection badge
 and link status, the five Bluetooth profiles, the 魅力 logo, and both halves'
-battery percentages (`R --` means the right half isn't connected). In a
+battery percentages, the left half's on the left and the right half's on the
+right (`--` means the right half isn't connected). In a
 MIDI mode the logo makes way for the MIDI panel:
 
 ![Status screen preview](midi-screen-preview.png)

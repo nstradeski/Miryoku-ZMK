@@ -7,7 +7,7 @@
  *   one circle per Bluetooth profile, the selected one filled
  *   the 魅力 (miryoku) logo, or the MIDI panel in a MIDI mode
  *   battery: percentage, with a bolt while charging; optionally the right
- *   half's too ("L 87%  R 64%", "R --" while the right is not linked)
+ *   half's too, at the right end ("--" while the right is not linked)
  *
  * Peripheral half: link icon and status, the logo, battery.
  *
@@ -20,7 +20,8 @@
 #include "draw.h"
 
 #define OUTPUT_H 21
-#define OUTPUT_INSET 0
+/* Side margin of the top icons: some room on the wide Toucan panel. */
+#define OUTPUT_INSET (SV_WIDTH >= 100 ? 4 : 0)
 #define ROW_OUTPUT 0
 #define ROW_PROFILES (ROW_OUTPUT + OUTPUT_H + 8)
 
@@ -119,7 +120,11 @@ static void draw_output(const struct sv_state *state) {
     } else if (state->output == SV_OUTPUT_BLE) {
         icon = &sv_icon_bluetooth;
         if (!state->bonded) {
-            status = &sv_icon_pairing;
+            /* Empty profile, advertising to pair: spelled out. */
+            draw_icon(OUTPUT_INSET, ROW_OUTPUT + (OUTPUT_H - icon->height) / 2, icon);
+            draw_text(SV_WIDTH - OUTPUT_INSET - text_width("PAIR", 2),
+                      ROW_OUTPUT + (OUTPUT_H - 14) / 2, "PAIR", 2);
+            return;
         } else {
             status = state->connected ? &sv_icon_linked : &sv_icon_unlinked;
         }
@@ -194,21 +199,22 @@ static void format_percent(char *text, int level) {
 }
 
 /* Battery as a percentage, with the bolt in front while charging. With the
- * other half's state as well, both halves share the row: "L 87%" on the
- * left, "R 64%" (or "R --") on the right, at the largest size that fits. */
+ * other half's state as well, both halves share the row: this half's on the
+ * left, the right half's (or "--" while it isn't linked) on the right, at
+ * the largest size that fits. */
 static void draw_battery(const struct sv_state *state) {
-    char own[8] = "L ";
-    char peer[8] = "R ";
-    char *text = state->peer ? own : own + 2;
+    char own[8];
+    char peer[8];
+    char *text = own;
     int bolt = state->charging ? sv_icon_charging.width + 3 : 0;
 
-    format_percent(own + 2, state->battery);
+    format_percent(own, state->battery);
     if (state->peer_connected) {
-        format_percent(peer + 2, state->peer_battery);
+        format_percent(peer, state->peer_battery);
     } else {
-        peer[2] = '-';
-        peer[3] = '-';
-        peer[4] = '\0';
+        peer[0] = '-';
+        peer[1] = '-';
+        peer[2] = '\0';
     }
 
     /* Keep the two-sided row off the edges where the panel has room. */

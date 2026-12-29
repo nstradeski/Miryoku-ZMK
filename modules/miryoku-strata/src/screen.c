@@ -181,23 +181,34 @@ ZMK_SUBSCRIPTION(sv_output, zmk_ble_active_profile_changed);
  * The right half's link and battery, next to this half's battery.
  *
  * ZMK v0.3 has no public "peripheral connected" call on the central, and it
- * keeps the last battery level after the link drops, so the link is followed
- * here: this half is the Bluetooth central only on the split link (hosts
- * connect to it as a peripheral), so connections in the central role are
- * the right half. Bluetooth callbacks run on the Bluetooth thread, so they
- * only record the state and hand the redraw to the display work queue.
+ * keeps the last battery level after the link drops, so the link is read
+ * from the Bluetooth stack: this half is the Bluetooth central only on the
+ * split link (hosts connect to it as a peripheral, which is how ZMK's own
+ * ble.c tells them apart), so a connected central-role link is the right
+ * half. It is looked up fresh on every redraw, and connection callbacks
+ * only trigger one, handed to the display work queue since they run on the
+ * Bluetooth thread.
  */
 
 #include <zephyr/bluetooth/conn.h>
 #include <zmk/display.h>
 #include <zmk/split/central.h>
 
-static atomic_t split_links;
+static void count_split_link(struct bt_conn *conn, void *data) {
+    struct bt_conn_info info;
+    if (bt_conn_get_info(conn, &info) == 0 && info.role == BT_CONN_ROLE_CENTRAL &&
+        info.state == BT_CONN_STATE_CONNECTED) {
+        (*(int *)data)++;
+    }
+}
 
 static void peer_refresh(void) {
+    int links = 0;
     uint8_t level = 0;
+
+    bt_conn_foreach(BT_CONN_TYPE_LE, count_split_link, &links);
     state.peer = true;
-    state.peer_connected = atomic_get(&split_links) > 0;
+    state.peer_connected = links > 0;
     if (zmk_split_central_get_peripheral_battery_level(0, &level) == 0) {
         state.peer_battery = level;
     }
@@ -209,32 +220,26 @@ static void peer_work_cb(struct k_work *work) {
     redraw();
 }
 
-static K_WORK_DEFINE(peer_work, peer_work_cb);
-
-static bool is_split_link(struct bt_conn *conn) {
-    struct bt_conn_info info;
-    return bt_conn_get_info(conn, &info) == 0 && info.role == BT_CONN_ROLE_CENTRAL;
-}
+/* Delayed a little so a link that is just coming up or going down has
+ * settled into its new state before it is read. */
+static K_WORK_DELAYABLE_DEFINE(peer_work, peer_work_cb);
 
 static void peer_queue_redraw(void) {
     if (zmk_display_is_initialized()) {
-        k_work_submit_to_queue(zmk_display_work_q(), &peer_work);
+        k_work_reschedule_for_queue(zmk_display_work_q(), &peer_work, K_MSEC(250));
     }
 }
 
 static void peer_connected(struct bt_conn *conn, uint8_t err) {
-    if (err == 0 && is_split_link(conn)) {
-        atomic_inc(&split_links);
-        peer_queue_redraw();
-    }
+    ARG_UNUSED(conn);
+    ARG_UNUSED(err);
+    peer_queue_redraw();
 }
 
 static void peer_disconnected(struct bt_conn *conn, uint8_t reason) {
+    ARG_UNUSED(conn);
     ARG_UNUSED(reason);
-    if (is_split_link(conn) && atomic_get(&split_links) > 0) {
-        atomic_dec(&split_links);
-        peer_queue_redraw();
-    }
+    peer_queue_redraw();
 }
 
 BT_CONN_CB_DEFINE(sv_peer_conn_cb) = {

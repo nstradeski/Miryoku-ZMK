@@ -40,8 +40,8 @@ config MIRYOKU_STRATA_PERIPHERAL_STATUS
     depends on ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING
     default y
     help
-      The battery row reads "L 87%  R 64%", or "R --" while the right half
-      is not linked. Needs the central to fetch the right half's battery
+      The battery row shows this half's % on the left and the right half's
+      on the right, or "--" while the right half is not linked. Needs the central to fetch the right half's battery
       (CONFIG_ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING=y).
 
 config MIRYOKU_STRATA_DARK
