@@ -43,6 +43,12 @@ struct sv_state {
     bool connected;
     bool bonded;
 
+    /* Central, optional: the other half's link and battery, shown next to
+     * this half's battery (the Toucan's left screen). */
+    bool peer;
+    bool peer_connected;
+    uint8_t peer_battery;
+
     /* Central, optional: a MIDI panel in place of the logo (the Toucan's
      * MIDI modes). Upper-case text; the font has A-Z 0-9 + - . % # /. */
     bool midi;

@@ -175,6 +175,95 @@ ZMK_SUBSCRIPTION(sv_output, zmk_usb_conn_state_changed);
 ZMK_SUBSCRIPTION(sv_output, zmk_ble_active_profile_changed);
 #endif
 
+#if IS_ENABLED(CONFIG_MIRYOKU_STRATA_PERIPHERAL_STATUS)
+
+/*
+ * The right half's link and battery, next to this half's battery.
+ *
+ * ZMK v0.3 has no public "peripheral connected" call on the central, and it
+ * keeps the last battery level after the link drops, so the link is followed
+ * here: this half is the Bluetooth central only on the split link (hosts
+ * connect to it as a peripheral), so connections in the central role are
+ * the right half. Bluetooth callbacks run on the Bluetooth thread, so they
+ * only record the state and hand the redraw to the display work queue.
+ */
+
+#include <zephyr/bluetooth/conn.h>
+#include <zmk/display.h>
+#include <zmk/split/central.h>
+
+static atomic_t split_links;
+
+static void peer_refresh(void) {
+    uint8_t level = 0;
+    state.peer = true;
+    state.peer_connected = atomic_get(&split_links) > 0;
+    if (zmk_split_central_get_peripheral_battery_level(0, &level) == 0) {
+        state.peer_battery = level;
+    }
+}
+
+static void peer_work_cb(struct k_work *work) {
+    ARG_UNUSED(work);
+    peer_refresh();
+    redraw();
+}
+
+static K_WORK_DEFINE(peer_work, peer_work_cb);
+
+static bool is_split_link(struct bt_conn *conn) {
+    struct bt_conn_info info;
+    return bt_conn_get_info(conn, &info) == 0 && info.role == BT_CONN_ROLE_CENTRAL;
+}
+
+static void peer_queue_redraw(void) {
+    if (zmk_display_is_initialized()) {
+        k_work_submit_to_queue(zmk_display_work_q(), &peer_work);
+    }
+}
+
+static void peer_connected(struct bt_conn *conn, uint8_t err) {
+    if (err == 0 && is_split_link(conn)) {
+        atomic_inc(&split_links);
+        peer_queue_redraw();
+    }
+}
+
+static void peer_disconnected(struct bt_conn *conn, uint8_t reason) {
+    ARG_UNUSED(reason);
+    if (is_split_link(conn) && atomic_get(&split_links) > 0) {
+        atomic_dec(&split_links);
+        peer_queue_redraw();
+    }
+}
+
+BT_CONN_CB_DEFINE(sv_peer_conn_cb) = {
+    .connected = peer_connected,
+    .disconnected = peer_disconnected,
+};
+
+struct peer_battery_state {
+    uint8_t level;
+};
+
+static void peer_battery_update_cb(struct peer_battery_state battery) {
+    ARG_UNUSED(battery);
+    peer_refresh();
+    redraw();
+}
+
+static struct peer_battery_state peer_battery_get_state(const zmk_event_t *eh) {
+    const struct zmk_peripheral_battery_state_changed *ev =
+        eh ? as_zmk_peripheral_battery_state_changed(eh) : NULL;
+    return (struct peer_battery_state){.level = ev ? ev->state_of_charge : 0};
+}
+
+ZMK_DISPLAY_WIDGET_LISTENER(sv_peer_battery, struct peer_battery_state, peer_battery_update_cb,
+                            peer_battery_get_state)
+ZMK_SUBSCRIPTION(sv_peer_battery, zmk_peripheral_battery_state_changed);
+
+#endif /* CONFIG_MIRYOKU_STRATA_PERIPHERAL_STATUS */
+
 #if IS_ENABLED(CONFIG_ZMK_BLE_MIDI)
 
 /* MIDI panel (zmk-ble-midi): the mode, then key / octave / velocity /
@@ -296,6 +385,9 @@ lv_obj_t *zmk_display_status_screen() {
     sv_battery_init();
 #if SV_CENTRAL
     sv_output_init();
+#if IS_ENABLED(CONFIG_MIRYOKU_STRATA_PERIPHERAL_STATUS)
+    sv_peer_battery_init();
+#endif
 #if IS_ENABLED(CONFIG_ZMK_BLE_MIDI)
     sv_midi_init();
 #endif

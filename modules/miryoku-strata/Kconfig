@@ -34,6 +34,16 @@ config MIRYOKU_STRATA_PANEL_144X168
 
 endchoice
 
+config MIRYOKU_STRATA_PERIPHERAL_STATUS
+    bool "Left half also shows the right half's link and battery"
+    depends on ZMK_SPLIT_ROLE_CENTRAL && ZMK_SPLIT_BLE
+    depends on ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING
+    default y
+    help
+      The battery row reads "L 87%  R 64%", or "R --" while the right half
+      is not linked. Needs the central to fetch the right half's battery
+      (CONFIG_ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING=y).
+
 config MIRYOKU_STRATA_DARK
     bool "Light pixels on a dark background"
     default y if !MIRYOKU_STRATA_PANEL_ZEN

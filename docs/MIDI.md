@@ -72,8 +72,9 @@ disconnect it, so you can flip between typing and playing freely.
 
 The Toucan's left screen uses the same **Miryoku Strata** design as the
 Corne and Zen (`modules/miryoku-strata`). Top to bottom: connection badge
-and link status, the five Bluetooth profiles, the 魅力 logo, and the battery
-percentage. In a MIDI mode the logo makes way for the MIDI panel:
+and link status, the five Bluetooth profiles, the 魅力 logo, and both halves'
+battery percentages (`R --` means the right half isn't connected). In a
+MIDI mode the logo makes way for the MIDI panel:
 
 ![Status screen preview](midi-screen-preview.png)
 
@@ -545,8 +546,10 @@ advertises, are in `modules/zmk-ble-midi/Kconfig`. Set them in
 
 **The status screen** is the Miryoku Strata module in this repo
 (`modules/miryoku-strata`), which draws the MIDI panel from the MIDI
-module's state. The Toucan's own nice_view_gem screen is switched off in
-`config/toucan_left.conf`; the shield is kept because it sets up the panel.
+module's state. The Toucan's own nice_view_gem screen is left out by
+`patches/toucan2-miryoku-strata.patch`, which CI applies to a pinned commit
+of beekeeb's toucan2 module; the shield is kept because it sets up the
+panel.
 
 ## Limits
 

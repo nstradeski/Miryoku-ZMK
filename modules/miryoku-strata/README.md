@@ -11,6 +11,10 @@ Toucan2's 144x168 panel.
   profiles (active one filled), the logo, battery %.
 - **Right half:** link to the left half, the logo, battery %. A right half
   cannot know the profile or layer in ZMK, so it shows only its own state.
+- **Both batteries on the left:** where the left half fetches the right's
+  battery (`CONFIG_ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING`, set on the
+  Toucan), the row reads `L 87%  R 64%`, and `R --` while the right half
+  isn't linked.
 - **MIDI:** built with the zmk-ble-midi module (the Toucan), the left half
   swaps the logo for the MIDI panel while a MIDI layer is active: the mode,
   key and scale (or `NO MIDI`), octave(s), velocity and channel.
@@ -34,11 +38,11 @@ CONFIG_MIRYOKU_STRATA=y
 CONFIG_MIRYOKU_STRATA_PANEL_ZEN=y
 ```
 
-Toucan2 (`nice_view_gem` shield, which still sets up the panel), in
-`toucan_left.conf`:
+Toucan2 (`nice_view_gem` shield, which still sets up the panel), plus
+`patches/toucan2-miryoku-strata.patch` applied to the toucan2 module so the
+shield leaves out its own screen (CI does this), in `toucan_left.conf`:
 
 ```ini
-CONFIG_NICE_VIEW_WIDGET_STATUS=n
 CONFIG_MIRYOKU_STRATA=y
 CONFIG_MIRYOKU_STRATA_PANEL_144X168=y
 ```

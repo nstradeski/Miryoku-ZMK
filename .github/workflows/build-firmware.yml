@@ -136,13 +136,15 @@ jobs:
         run: |
           set -e
           mkdir -p modules
-          # toucan2 is pinned to an exact commit for reproducible builds. Its
-          # nice_view_gem screen is switched off (the Miryoku Strata module
-          # draws the Toucan's screen), so it is no longer patched.
+          # toucan2 is pinned to an exact commit, because we patch it:
+          # patches/toucan2-miryoku-strata.patch leaves out its nice_view_gem
+          # screen so the Miryoku Strata module can draw the Toucan's screen.
+          # Bump the SHA and refresh the patch together.
           TOUCAN2_SHA=6882c95bec5be89988e90feb621f78a7511e9ed7
           git init -q modules/toucan2
           git -C modules/toucan2 fetch -q --depth 1 https://github.com/beekeeb/zmk-keyboard-toucan2.git "$TOUCAN2_SHA"
           git -C modules/toucan2 checkout -q FETCH_HEAD
+          git -C modules/toucan2 apply --verbose "${GITHUB_WORKSPACE}/miryoku_zmk/patches/toucan2-miryoku-strata.patch"
           git clone --depth 1 --branch main https://github.com/beekeeb/zmk_driver_azoteq.git    modules/azoteq
           git clone --depth 1 --branch main https://github.com/beekeeb/zmk-input-zoom.git       modules/input-zoom
           git clone --depth 1 --branch v0.3 https://github.com/caksoylar/zmk-rgbled-widget.git  modules/rgbled

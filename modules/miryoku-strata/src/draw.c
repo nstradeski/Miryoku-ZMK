@@ -6,7 +6,8 @@
  *   connection icon (USB / Bluetooth) and link status, in the top corners
  *   one circle per Bluetooth profile, the selected one filled
  *   the 魅力 (miryoku) logo, or the MIDI panel in a MIDI mode
- *   battery: percentage, with a bolt while charging
+ *   battery: percentage, with a bolt while charging; optionally the right
+ *   half's too ("L 87%  R 64%", "R --" while the right is not linked)
  *
  * Peripheral half: link icon and status, the logo, battery.
  *
@@ -165,11 +166,12 @@ static void draw_logo(int band_top, int band_bottom) {
     }
 }
 
-/* Battery as a percentage, with the bolt in front while charging. */
-static void draw_battery(const struct sv_state *state) {
-    char text[5];
-    int level = state->battery > 100 ? 100 : state->battery;
+/* "87%", "100%": a percentage into a buffer of at least 5. */
+static void format_percent(char *text, int level) {
     int n = 0;
+    if (level > 100) {
+        level = 100;
+    }
     if (level >= 100) {
         text[n++] = '1';
     }
@@ -179,16 +181,50 @@ static void draw_battery(const struct sv_state *state) {
     text[n++] = '0' + level % 10;
     text[n++] = '%';
     text[n] = '\0';
+}
 
-    int width = text_width(text, BATTERY_SCALE);
+/* Battery as a percentage, with the bolt in front while charging. With the
+ * other half's state as well, both halves share the row: "L 87%" on the
+ * left, "R 64%" (or "R --") on the right, at the largest size that fits. */
+static void draw_battery(const struct sv_state *state) {
+    char own[8] = "L ";
+    char peer[8] = "R ";
+    char *text = state->peer ? own : own + 2;
     int bolt = state->charging ? sv_icon_charging.width + 3 : 0;
-    int x = (SV_WIDTH - width - bolt) / 2;
+
+    format_percent(own + 2, state->battery);
+    if (state->peer_connected) {
+        format_percent(peer + 2, state->peer_battery);
+    } else {
+        peer[2] = '-';
+        peer[3] = '-';
+        peer[4] = '\0';
+    }
+
+    /* Keep the two-sided row off the edges where the panel has room. */
+    int margin = SV_WIDTH >= 100 ? 4 : 0;
+    int scale = BATTERY_SCALE;
+    int width = text_width(text, scale) + bolt;
+    int gap = 4 * scale;
+    if (state->peer) {
+        while (scale > 1 && bolt + text_width(own, scale) + gap + text_width(peer, scale) >
+                                SV_WIDTH - 2 * margin) {
+            scale--;
+            gap = 4 * scale;
+        }
+        width = text_width(own, scale) + bolt;
+    }
+
+    int y = ROW_BATTERY + (7 * BATTERY_SCALE - 7 * scale) / 2;
+    int x = state->peer ? margin : (SV_WIDTH - width) / 2;
 
     if (state->charging) {
-        draw_icon(x, ROW_BATTERY + (7 * BATTERY_SCALE - sv_icon_charging.height) / 2,
-                  &sv_icon_charging);
+        draw_icon(x, y + (7 * scale - sv_icon_charging.height) / 2, &sv_icon_charging);
     }
-    draw_text(x + bolt, ROW_BATTERY, text, BATTERY_SCALE);
+    draw_text(x + bolt, y, text, scale);
+    if (state->peer) {
+        draw_text(SV_WIDTH - margin - text_width(peer, scale), y, peer, scale);
+    }
 }
 
 /* MIDI panel: the mode as large as it fits, then up to four lines. */
