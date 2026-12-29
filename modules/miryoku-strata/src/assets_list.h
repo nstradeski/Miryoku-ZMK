@@ -9,6 +9,10 @@ extern const struct sv_icon sv_icon_profile;
 extern const struct sv_icon sv_icon_profile_active;
 extern const struct sv_icon sv_icon_battery;
 extern const struct sv_icon sv_icon_charging;
+extern const struct sv_icon sv_icon_logo_large;
 extern const struct sv_icon sv_icon_logo_tall;
 extern const struct sv_icon sv_icon_logo_mid;
 extern const struct sv_icon sv_icon_logo_wide;
+
+/* 5x7 font, ASCII 32..127; each row's bit 4 is the leftmost pixel. */
+extern const uint8_t sv_font5x7[96][7];

@@ -70,18 +70,23 @@ disconnect it, so you can flip between typing and playing freely.
 
 ## The status screen
 
-While a MIDI mode is on, the left half's screen replaces the typing-speed
-graph with the MIDI state. The big text at the bottom is the mode.
+The Toucan's left screen uses the same **Miryoku Strata** design as the
+Corne and Zen (`modules/miryoku-strata`). Top to bottom: connection badge
+and link status, the five Bluetooth profiles, the 魅力 logo, and the battery
+percentage. In a MIDI mode the logo makes way for the MIDI panel:
 
 ![Status screen preview](midi-screen-preview.png)
 
-*Approximate preview, rendered from the screen's real font and coordinates.*
+*Typing (left) and in Piano mode (right), rendered from the screen's real
+drawing code.*
 
+- **The big word** is the mode, e.g. `PIANO`.
 - **Line 1** is the key and scale, e.g. `G MAJ`. It reads **`NO MIDI`**
-  until an app is connected, which makes it a quick connection check.
-- **Line 2** is octave, velocity and MIDI channel: `OCT+1 V100 C1`. When
-  your hands are at different octaves it shows both instead, e.g.
-  `L-2 R+1 V100`.
+  until an app is connected, which makes it a quick connection check. In
+  Scratch it shows the deck you're scratching (`DECK 1`).
+- **Line 2** is the octave, `OCT +1`, or both hands' octaves when they
+  differ, e.g. `L-1 R+1`.
+- **Lines 3–4** are velocity and MIDI channel: `VEL 100`, `CH 1`.
 
 ## Shared thumbs: an octave per hand
 
@@ -538,12 +543,10 @@ The Kconfig options, such as the default velocity and how long Pair
 advertises, are in `modules/zmk-ble-midi/Kconfig`. Set them in
 `config/toucan_left.conf`.
 
-**The status screen** is drawn by beekeeb's Toucan2 module, which lives
-outside this repo. `patches/toucan2-midi-status.patch` adds the MIDI panel,
-and CI applies it to a pinned commit of that module. To move to a newer
-upstream commit, bump the SHA in `.github/workflows/build-firmware.yml` and
-refresh the patch. The panel only exists in the default screen style
-(`CONFIG_TOUCAN_STATUS_SCREEN=2`).
+**The status screen** is the Miryoku Strata module in this repo
+(`modules/miryoku-strata`), which draws the MIDI panel from the MIDI
+module's state. The Toucan's own nice_view_gem screen is switched off in
+`config/toucan_left.conf`; the shield is kept because it sets up the panel.
 
 ## Limits
 

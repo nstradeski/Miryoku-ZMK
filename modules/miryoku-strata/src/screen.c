@@ -11,7 +11,14 @@
  * Corne-ish Zen: the e-paper panel is already 80x128 portrait, so the image
  * goes into the canvas as it is. The screen only redraws when something it
  * shows changes (battery, connection, profile), which suits e-paper.
+ *
+ * 144x168 (the Toucan's Sharp memory panel): portrait as well, as it is.
+ *
+ * With the zmk-ble-midi module the left half also shows a MIDI panel in place
+ * of the logo while a MIDI layer is active.
  */
+
+#include <string.h>
 
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
@@ -40,12 +47,18 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
 #include "draw.h"
 
-#if IS_ENABLED(CONFIG_MIRYOKU_STRATA_ZEN)
+#if IS_ENABLED(CONFIG_MIRYOKU_STRATA_PANEL_ZEN)
 #define PANEL_W SV_WIDTH
 #define PANEL_H SV_HEIGHT
 #define PANEL_INDEX(x, y) ((y) * PANEL_W + (x))
 /* E-paper: LVGL black is black ink. */
 #define LIT_IS_BLACK (!IS_ENABLED(CONFIG_MIRYOKU_STRATA_DARK))
+#elif IS_ENABLED(CONFIG_MIRYOKU_STRATA_PANEL_144X168)
+#define PANEL_W SV_WIDTH
+#define PANEL_H SV_HEIGHT
+#define PANEL_INDEX(x, y) ((y) * PANEL_W + (x))
+/* Same Sharp memory LCD driver as the nice!view, so the same colour rule. */
+#define LIT_IS_BLACK (IS_ENABLED(CONFIG_MIRYOKU_STRATA_DARK))
 #else
 #define PANEL_W 160
 #define PANEL_H 68
@@ -162,6 +175,94 @@ ZMK_SUBSCRIPTION(sv_output, zmk_usb_conn_state_changed);
 ZMK_SUBSCRIPTION(sv_output, zmk_ble_active_profile_changed);
 #endif
 
+#if IS_ENABLED(CONFIG_ZMK_BLE_MIDI)
+
+/* MIDI panel (zmk-ble-midi): the mode, then key / octave / velocity /
+ * channel, or the scratch deck, while a MIDI layer is active. */
+
+#include <stdio.h>
+#include <zmk/keymap.h>
+#include <zmk/events/layer_state_changed.h>
+#include <zmk_ble_midi/midi_state.h>
+
+struct midi_view {
+    uint8_t layer;
+    struct zmk_midi_state_changed midi;
+};
+
+/* "+1", "-2"; on half-octave layers "+1.5", "-0.5" (shift is in half
+ * octaves). Off those layers the keys use only the whole-octave part,
+ * truncated toward 0, so show that. */
+static void format_shift(char *buf, size_t len, int shift, bool half) {
+    int mag = shift < 0 ? -shift : shift;
+    char sign = shift < 0 ? '-' : '+';
+    if (half) {
+        snprintf(buf, len, "%c%d%s", sign, mag / 2, (mag % 2) ? ".5" : "");
+    } else {
+        snprintf(buf, len, "%c%d", (mag / 2) ? sign : '+', mag / 2);
+    }
+}
+
+static void midi_update_cb(struct midi_view view) {
+    const struct zmk_midi_state_changed *m = &view.midi;
+    memset(state.midi_title, 0, sizeof(state.midi_title));
+    memset(state.midi_lines, 0, sizeof(state.midi_lines));
+    state.midi = zmk_ble_midi_layer_is_midi(view.layer);
+
+    if (state.midi) {
+        const char *name = zmk_keymap_layer_name(zmk_keymap_layer_index_to_id(view.layer));
+        if (name == NULL || name[0] == '\0') {
+            name = "MIDI";
+        }
+        for (size_t i = 0; i < sizeof(state.midi_title) - 1 && name[i] != '\0'; i++) {
+            char c = name[i];
+            state.midi_title[i] = (c >= 'a' && c <= 'z') ? c - 'a' + 'A' : c;
+        }
+
+        bool scratch = zmk_ble_midi_layer_is_scratch(view.layer);
+        if (!m->connected) {
+            snprintf(state.midi_lines[0], sizeof(state.midi_lines[0]), "NO MIDI");
+        } else if (scratch) {
+            snprintf(state.midi_lines[0], sizeof(state.midi_lines[0]), "DECK %d", m->scratch_deck);
+        } else {
+            snprintf(state.midi_lines[0], sizeof(state.midi_lines[0]), "%s %s",
+                     zmk_ble_midi_key_name(m->transpose),
+                     m->scale == ZMK_MIDI_SCALE_MINOR ? "MIN" : "MAJ");
+        }
+
+        if (scratch) {
+            snprintf(state.midi_lines[1], sizeof(state.midi_lines[1]), "JOG + CUT");
+        } else {
+            bool half = zmk_ble_midi_layer_uses_half(view.layer);
+            char l[8], r[8];
+            format_shift(l, sizeof(l), m->shift, half);
+            format_shift(r, sizeof(r), m->shift_r, half);
+            if (strcmp(l, r) == 0) {
+                snprintf(state.midi_lines[1], sizeof(state.midi_lines[1]), "OCT %s", l);
+            } else {
+                snprintf(state.midi_lines[1], sizeof(state.midi_lines[1]), "L%s R%s", l, r);
+            }
+            snprintf(state.midi_lines[2], sizeof(state.midi_lines[2]), "VEL %d", m->velocity);
+            snprintf(state.midi_lines[3], sizeof(state.midi_lines[3]), "CH %d", m->channel + 1);
+        }
+    }
+    redraw();
+}
+
+static struct midi_view midi_get_state(const zmk_event_t *eh) {
+    const struct zmk_midi_state_changed *ev = eh ? as_zmk_midi_state_changed(eh) : NULL;
+    return (struct midi_view){
+        .layer = zmk_keymap_highest_layer_active(),
+        .midi = ev ? *ev : zmk_ble_midi_state(),
+    };
+}
+
+ZMK_DISPLAY_WIDGET_LISTENER(sv_midi, struct midi_view, midi_update_cb, midi_get_state)
+ZMK_SUBSCRIPTION(sv_midi, zmk_layer_state_changed);
+ZMK_SUBSCRIPTION(sv_midi, zmk_midi_state_changed);
+
+#endif /* CONFIG_ZMK_BLE_MIDI */
+
 #else /* peripheral */
 
 /* Link to the central half */
@@ -195,6 +296,9 @@ lv_obj_t *zmk_display_status_screen() {
     sv_battery_init();
 #if SV_CENTRAL
     sv_output_init();
+#if IS_ENABLED(CONFIG_ZMK_BLE_MIDI)
+    sv_midi_init();
+#endif
 #else
     sv_link_init();
 #endif

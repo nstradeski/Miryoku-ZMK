@@ -16,7 +16,7 @@
 #include <stdint.h>
 
 /* Portrait size of the screen: the nice!view by default; the build sets
- * 80x128 for the Corne-ish Zen. */
+ * 80x128 for the Corne-ish Zen and 144x168 for the Toucan's panel. */
 #ifndef SV_WIDTH
 #define SV_WIDTH 68
 #endif
@@ -42,6 +42,12 @@ struct sv_state {
     int profile_count;
     bool connected;
     bool bonded;
+
+    /* Central, optional: a MIDI panel in place of the logo (the Toucan's
+     * MIDI modes). Upper-case text; the font has A-Z 0-9 + - . % # /. */
+    bool midi;
+    char midi_title[8];   /* the mode, e.g. "PIANO" */
+    char midi_lines[4][12];
 };
 
 /* Provided by the caller: set or clear one pixel of the portrait image. */

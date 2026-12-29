@@ -9,13 +9,13 @@ positional home-row mods.
 
 Both are 6-column 42-key splits and share the same Miryoku 42-key mapping.
 
-Both keyboards' screens use **Miryoku Strata** (`modules/miryoku-strata`), a
+All three keyboards' screens use **Miryoku Strata** (`modules/miryoku-strata`), a
 variant of [nice-view-strata](https://github.com/am/nice-view-strata):
-connection, link status, Bluetooth profiles and battery, with the 魅力 logo in
-the middle. The Zen's version needs a small ZMK patch
+connection, link status, Bluetooth profiles and battery %, with the 魅力 logo
+in the middle (on the Toucan, the MIDI panel while a MIDI mode is on). The Zen's version needs a small ZMK patch
 (`patches/zmk-corneish-zen-miryoku-strata.patch`), applied by CI and by
-`build-all.sh`. Colours are set per keyboard in `config/corne.conf` and
-`config/corneish_zen.conf`.
+`build-all.sh`. Colours are set per keyboard in `config/corne.conf`,
+`config/corneish_zen.conf` and `config/toucan_left.conf`.
 
 The beekeeb **Toucan2** build also adds a Bluetooth MIDI layer, so it can be
 used as a MIDI controller on an iPad. See [docs/MIDI.md](docs/MIDI.md).

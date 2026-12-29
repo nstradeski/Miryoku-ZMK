@@ -5,8 +5,8 @@
  *
  *   connection icon (USB / Bluetooth) and link status, in the top corners
  *   one circle per Bluetooth profile, the selected one filled
- *   the 魅力 (miryoku) logo
- *   battery: five cells, or a bolt while charging
+ *   the 魅力 (miryoku) logo, or the MIDI panel in a MIDI mode
+ *   battery: percentage, with a bolt while charging
  *
  * Peripheral half: link icon and status, the logo, battery.
  *
@@ -22,10 +22,12 @@
 #define OUTPUT_INSET 0
 #define ROW_OUTPUT 0
 #define ROW_PROFILES (ROW_OUTPUT + OUTPUT_H + 8)
-#define ROW_BATTERY (SV_HEIGHT - 12)
+/* Battery percentage: the 5x7 font at twice its size, 14 px tall. */
+#define BATTERY_SCALE 2
+#define ROW_BATTERY (SV_HEIGHT - 7 * BATTERY_SCALE)
 
-/* Width of the battery icon without its terminal. */
-#define BATTERY_BODY 25
+/* The profile circles spread over at most this width, centred. */
+#define PROFILES_SPAN_MAX 76
 
 #define MAX_PROFILES 5
 
@@ -44,30 +46,52 @@ static void draw_icon(int x, int y, const struct sv_icon *icon) {
     draw_bitmap(x, y, icon->width, icon->height, icon->data);
 }
 
-/* Draw an icon after clearing `border` pixels around each of its pixels. */
-static void draw_icon_cutout(int x, int y, const struct sv_icon *icon, int border) {
-    int stride = (icon->width + 7) / 8;
-    for (int row = 0; row < icon->height; row++) {
-        for (int col = 0; col < icon->width; col++) {
-            if (!(icon->data[row * stride + col / 8] & (0x80 >> (col % 8)))) {
-                continue;
-            }
-            for (int dy = -border; dy <= border; dy++) {
-                for (int dx = -border; dx <= border; dx++) {
-                    sv_px(x + col + dx, y + row + dy, false);
-                }
-            }
-        }
-    }
-    draw_icon(x, y, icon);
-}
-
 static void draw_rect(int x, int y, int width, int height) {
     for (int row = 0; row < height; row++) {
         for (int col = 0; col < width; col++) {
             sv_px(x + col, y + row, true);
         }
     }
+}
+
+/* Text in the 5x7 font, each pixel drawn as a scale x scale block, glyphs one
+ * (scaled) pixel apart. Characters the font lacks are drawn blank. */
+static int text_width(const char *text, int scale) {
+    int n = 0;
+    while (text[n] != '\0') {
+        n++;
+    }
+    return n > 0 ? (n * 6 - 1) * scale : 0;
+}
+
+static void draw_text(int x, int y, const char *text, int scale) {
+    for (; *text != '\0'; text++, x += 6 * scale) {
+        unsigned char c = (unsigned char)*text;
+        if (c < 32 || c > 127) {
+            continue;
+        }
+        for (int row = 0; row < 7; row++) {
+            uint8_t bits = sv_font5x7[c - 32][row];
+            for (int col = 0; col < 5; col++) {
+                if (bits & (0x10 >> col)) {
+                    draw_rect(x + col * scale, y + row * scale, scale, scale);
+                }
+            }
+        }
+    }
+}
+
+/* Largest scale (up to max_scale) at which the text fits the screen width. */
+static int fit_scale(const char *text, int max_scale) {
+    int scale = max_scale;
+    while (scale > 1 && text_width(text, scale) > SV_WIDTH) {
+        scale--;
+    }
+    return scale;
+}
+
+static void draw_text_centred(int y, const char *text, int scale) {
+    draw_text((SV_WIDTH - text_width(text, scale)) / 2, y, text, scale);
 }
 
 static void draw_output(const struct sv_state *state) {
@@ -104,12 +128,15 @@ static void draw_profiles(const struct sv_state *state) {
         return;
     }
     int size = sv_icon_profile.width;
-    /* Spread evenly over the full width: the first and last circles touch
-     * the sides. Five 8 px circles leave exact 7 px gaps. */
-    int span = SV_WIDTH - size;
+    /* Spread evenly over the width, up to PROFILES_SPAN_MAX: on the 68 px
+     * nice!view the first and last circles touch the sides and five 8 px
+     * circles leave exact 7 px gaps; wider panels keep them together. */
+    int width = SV_WIDTH < PROFILES_SPAN_MAX ? SV_WIDTH : PROFILES_SPAN_MAX;
+    int left = (SV_WIDTH - width) / 2;
+    int span = width - size;
 
     for (int i = 0; i < count; i++) {
-        int x = count > 1 ? i * span / (count - 1) : span / 2;
+        int x = left + (count > 1 ? i * span / (count - 1) : span / 2);
         draw_icon(x, ROW_PROFILES,
                   i == state->profile_index ? &sv_icon_profile_active : &sv_icon_profile);
     }
@@ -122,6 +149,7 @@ static void draw_profiles(const struct sv_state *state) {
  */
 static void draw_logo(int band_top, int band_bottom) {
     static const struct sv_icon *const logos[] = {
+        &sv_icon_logo_large,
         &sv_icon_logo_tall,
         &sv_icon_logo_mid,
         &sv_icon_logo_wide,
@@ -137,25 +165,55 @@ static void draw_logo(int band_top, int band_bottom) {
     }
 }
 
+/* Battery as a percentage, with the bolt in front while charging. */
 static void draw_battery(const struct sv_state *state) {
-    int x = (SV_WIDTH - sv_icon_battery.width) / 2;
-    draw_icon(x, ROW_BATTERY, &sv_icon_battery);
+    char text[5];
+    int level = state->battery > 100 ? 100 : state->battery;
+    int n = 0;
+    if (level >= 100) {
+        text[n++] = '1';
+    }
+    if (level >= 10) {
+        text[n++] = '0' + (level / 10) % 10;
+    }
+    text[n++] = '0' + level % 10;
+    text[n++] = '%';
+    text[n] = '\0';
+
+    int width = text_width(text, BATTERY_SCALE);
+    int bolt = state->charging ? sv_icon_charging.width + 3 : 0;
+    int x = (SV_WIDTH - width - bolt) / 2;
 
     if (state->charging) {
-        /* The bolt replaces the cells, with a clear pixel around it where it
-         * meets the outline. */
-        draw_icon_cutout(x + (BATTERY_BODY - sv_icon_charging.width) / 2,
-                         ROW_BATTERY + (sv_icon_battery.height - sv_icon_charging.height) / 2,
-                         &sv_icon_charging, 1);
-        return;
+        draw_icon(x, ROW_BATTERY + (7 * BATTERY_SCALE - sv_icon_charging.height) / 2,
+                  &sv_icon_charging);
     }
+    draw_text(x + bolt, ROW_BATTERY, text, BATTERY_SCALE);
+}
 
-    /* Five cells of 20 % each; the first stays lit until the battery is
-     * truly empty. */
-    int level = state->battery > 100 ? 100 : state->battery;
-    int cells = (level + 19) / 20;
-    for (int i = 0; i < cells; i++) {
-        draw_rect(x + 3 + i * 4, ROW_BATTERY + 3, 3, 6);
+/* MIDI panel: the mode as large as it fits, then up to four lines. */
+static void draw_midi(const struct sv_state *state, int band_top, int band_bottom) {
+    int title_scale = fit_scale(state->midi_title, 3);
+    int line_scale = 2;
+    for (int i = 0; i < 4; i++) {
+        int s = fit_scale(state->midi_lines[i], 2);
+        if (s < line_scale) {
+            line_scale = s;
+        }
+    }
+    int title_h = 7 * title_scale;
+    int line_h = 7 * line_scale + 3 * line_scale;
+    int lines = 0;
+    while (lines < 4 && state->midi_lines[lines][0] != '\0') {
+        lines++;
+    }
+    int height = title_h + 4 * line_scale + lines * line_h;
+    int y = band_top + (band_bottom - band_top - height) / 2;
+
+    draw_text_centred(y, state->midi_title, title_scale);
+    y += title_h + 4 * line_scale;
+    for (int i = 0; i < lines; i++, y += line_h) {
+        draw_text_centred(y, state->midi_lines[i], line_scale);
     }
 }
 
@@ -167,6 +225,10 @@ void sv_render(const struct sv_state *state) {
         draw_logo(ROW_OUTPUT + OUTPUT_H + 2, ROW_BATTERY - 2);
     } else {
         draw_profiles(state);
-        draw_logo(ROW_PROFILES + sv_icon_profile.height + 2, ROW_BATTERY - 2);
+        if (state->midi) {
+            draw_midi(state, ROW_PROFILES + sv_icon_profile.height + 2, ROW_BATTERY - 2);
+        } else {
+            draw_logo(ROW_PROFILES + sv_icon_profile.height + 2, ROW_BATTERY - 2);
+        }
     }
 }

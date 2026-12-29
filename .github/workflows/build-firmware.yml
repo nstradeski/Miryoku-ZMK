@@ -136,15 +136,13 @@ jobs:
         run: |
           set -e
           mkdir -p modules
-          # toucan2 is pinned to an exact commit, because we patch its status
-          # screen (patches/toucan2-midi-status.patch adds the MIDI panel). A
-          # moving branch could make the patch stop applying; bump the SHA and
-          # refresh the patch together.
+          # toucan2 is pinned to an exact commit for reproducible builds. Its
+          # nice_view_gem screen is switched off (the Miryoku Strata module
+          # draws the Toucan's screen), so it is no longer patched.
           TOUCAN2_SHA=6882c95bec5be89988e90feb621f78a7511e9ed7
           git init -q modules/toucan2
           git -C modules/toucan2 fetch -q --depth 1 https://github.com/beekeeb/zmk-keyboard-toucan2.git "$TOUCAN2_SHA"
           git -C modules/toucan2 checkout -q FETCH_HEAD
-          git -C modules/toucan2 apply --verbose "${GITHUB_WORKSPACE}/miryoku_zmk/patches/toucan2-midi-status.patch"
           git clone --depth 1 --branch main https://github.com/beekeeb/zmk_driver_azoteq.git    modules/azoteq
           git clone --depth 1 --branch main https://github.com/beekeeb/zmk-input-zoom.git       modules/input-zoom
           git clone --depth 1 --branch v0.3 https://github.com/caksoylar/zmk-rgbled-widget.git  modules/rgbled
@@ -172,7 +170,8 @@ jobs:
             M="${GITHUB_WORKSPACE}/modules"
             # zmk-ble-midi lives in this repo (Bluetooth MIDI, see docs/MIDI.md).
             MIDI="${GITHUB_WORKSPACE}/miryoku_zmk/modules/zmk-ble-midi"
-            args+=(-DZMK_EXTRA_MODULES="$M/toucan2;$M/azoteq;$M/input-zoom;$M/rgbled;$MIDI")
+            STRATA="${GITHUB_WORKSPACE}/miryoku_zmk/modules/miryoku-strata"
+            args+=(-DZMK_EXTRA_MODULES="$M/toucan2;$M/azoteq;$M/input-zoom;$M/rgbled;$MIDI;$STRATA")
           fi
           if [ -n "${{ matrix.strata }}" ]; then
             # Miryoku Strata status screen, in this repo (modules/miryoku-strata).
