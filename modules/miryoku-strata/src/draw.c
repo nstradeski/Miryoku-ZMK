@@ -24,8 +24,9 @@
 #define ROW_OUTPUT 0
 #define ROW_PROFILES (ROW_OUTPUT + OUTPUT_H + 8)
 
-/* The band between the profile row and the battery, shared by both halves so
- * their logos line up; on the right half the profile row stays empty. */
+/* Left half: the band between the profile row and the battery. The right
+ * half has no profile row, so its logo is centred between the top icons and
+ * the battery instead. */
 #define BAND_TOP (ROW_PROFILES + 8 + 6)
 #define BAND_BOTTOM (ROW_BATTERY - 2)
 /* Battery percentage: the 5x7 font at twice its size, 14 px tall. */
@@ -263,7 +264,7 @@ void sv_render(const struct sv_state *state) {
     draw_battery(state);
 
     if (state->peripheral) {
-        draw_logo(BAND_TOP, BAND_BOTTOM);
+        draw_logo(ROW_OUTPUT + OUTPUT_H + 2, BAND_BOTTOM);
     } else {
         draw_profiles(state);
         if (state->midi) {
