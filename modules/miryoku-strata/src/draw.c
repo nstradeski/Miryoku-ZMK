@@ -120,11 +120,7 @@ static void draw_output(const struct sv_state *state) {
     } else if (state->output == SV_OUTPUT_BLE) {
         icon = &sv_icon_bluetooth;
         if (!state->bonded) {
-            /* Empty profile, advertising to pair: spelled out. */
-            draw_icon(OUTPUT_INSET, ROW_OUTPUT + (OUTPUT_H - icon->height) / 2, icon);
-            draw_text(SV_WIDTH - OUTPUT_INSET - text_width("PAIR", 2),
-                      ROW_OUTPUT + (OUTPUT_H - 14) / 2, "PAIR", 2);
-            return;
+            status = &sv_icon_pairing;
         } else {
             status = state->connected ? &sv_icon_linked : &sv_icon_unlinked;
         }

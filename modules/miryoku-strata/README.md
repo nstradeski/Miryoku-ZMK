@@ -15,9 +15,10 @@ Toucan2's 144x168 panel.
   battery (`CONFIG_ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING`, set on the
   Toucan), the row shows this half's % on the left and the right half's on
   the right, `--` while the right half isn't linked.
-- **Link icon (top right):** joined rings = connected; rings split by a
-  slash = not connected; `PAIR` = the current Bluetooth profile is empty
-  and advertising. On a right half it is the link to the left half.
+- **Link icon (top right):** joined rings = connected; broken rings with a
+  slash = not connected (Strata's own icons); a ring and a `+` = the
+  current Bluetooth profile is empty and advertising to pair. On a right
+  half it is the link to the left half.
 - **MIDI:** built with the zmk-ble-midi module (the Toucan), the left half
   swaps the logo for the MIDI panel while a MIDI layer is active: the mode,
   key and scale (or `NO MIDI`), octave(s), velocity and channel.
@@ -75,8 +76,8 @@ Zen, `-DSV_WIDTH=144 -DSV_HEIGHT=168` for the Toucan).
 - `draw.c`: the logo replaces the layer stack (left) and swell (right);
   battery as a percentage in a 5x7 pixel font; an optional MIDI panel;
   screen size settable with `SV_WIDTH` / `SV_HEIGHT`.
-- Icons: a USB trident badge, a clearer "not connected" icon (split rings
-  with a slash) and `PAIR` spelled out for an empty profile.
+- Icons: a USB trident badge, and a ring with a `+` for an empty profile
+  (Strata's pairing icon looked too much like its "connected" one).
 - `screen.c`: no animation timer; Corne-ish Zen and 144x168 panel mappings;
   a MIDI listener when zmk-ble-midi is built in; colour set by
   `CONFIG_MIRYOKU_STRATA_DARK`.
