@@ -1,0 +1,33 @@
+diff --git a/app/boards/arm/corneish_zen/CMakeLists.txt b/app/boards/arm/corneish_zen/CMakeLists.txt
+index afaaf6b..9333c3b 100644
+--- a/app/boards/arm/corneish_zen/CMakeLists.txt
++++ b/app/boards/arm/corneish_zen/CMakeLists.txt
+@@ -1,4 +1,7 @@
+-if(CONFIG_ZMK_DISPLAY)
++# Miryoku-ZMK patch: with CONFIG_MIRYOKU_STRATA the Miryoku Strata module draws
++# the screen, so leave out the board's own status screen and widgets (both
++# define zmk_display_status_screen()).
++if(CONFIG_ZMK_DISPLAY AND NOT CONFIG_MIRYOKU_STRATA)
+   target_sources_ifdef(CONFIG_CUSTOM_WIDGET_BATTERY_STATUS app PRIVATE widgets/battery_status.c)
+   target_sources_ifdef(CONFIG_CUSTOM_WIDGET_OUTPUT_STATUS app PRIVATE widgets/output_status.c)
+   target_sources_ifdef(CONFIG_CUSTOM_WIDGET_LAYER_STATUS app PRIVATE widgets/layer_status.c)
+@@ -9,7 +12,7 @@ endif()
+ 
+ zephyr_library()
+ 
+-if(CONFIG_ZMK_DISPLAY)
++if(CONFIG_ZMK_DISPLAY AND NOT CONFIG_MIRYOKU_STRATA)
+   if(CONFIG_CUSTOM_WIDGET_BATTERY_STATUS)
+     zephyr_library_sources(widgets/icons/batt_100.c)
+     zephyr_library_sources(widgets/icons/batt_100_chg.c)
+@@ -54,7 +57,9 @@ endif()
+ 
+ zephyr_library_include_directories(${ZEPHYR_LVGL_MODULE_DIR})
+ zephyr_library_include_directories(${ZEPHYR_BASE}/lib/gui/lvgl/)
+-zephyr_library_sources_ifdef(CONFIG_ZMK_DISPLAY custom_status_screen.c)
++if(CONFIG_ZMK_DISPLAY AND NOT CONFIG_MIRYOKU_STRATA)
++  zephyr_library_sources(custom_status_screen.c)
++endif()
+ zephyr_library_sources(${ZEPHYR_BASE}/misc/empty_file.c)
+ zephyr_library_include_directories(${CMAKE_SOURCE_DIR}/include)
+ zephyr_library_include_directories(${ZEPHYR_BASE}/drivers)

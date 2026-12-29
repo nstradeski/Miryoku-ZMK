@@ -1,0 +1,20 @@
+# Miryoku Strata: a variant of the Strata status screen, see README.md.
+# It provides zmk_display_status_screen(), as do the stock nice!view widget and
+# the Corne-ish Zen board, so those must be left out (see Kconfig).
+if(CONFIG_MIRYOKU_STRATA)
+  if(CONFIG_NICE_VIEW_WIDGET_STATUS)
+    message(FATAL_ERROR "CONFIG_MIRYOKU_STRATA replaces the stock nice!view status screen; "
+      "set CONFIG_NICE_VIEW_WIDGET_STATUS=n")
+  endif()
+
+  set(MIRYOKU_STRATA_SOURCES
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/assets.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/draw.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/screen.c
+  )
+  target_sources(app PRIVATE ${MIRYOKU_STRATA_SOURCES})
+  if(CONFIG_MIRYOKU_STRATA_ZEN)
+    set_source_files_properties(${MIRYOKU_STRATA_SOURCES} TARGET_DIRECTORY app
+      PROPERTIES COMPILE_DEFINITIONS "SV_WIDTH=80;SV_HEIGHT=128")
+  endif()
+endif()

@@ -1,0 +1,29 @@
+config MIRYOKU_STRATA
+    bool "Miryoku Strata status screen"
+    depends on ZMK_DISPLAY && ZMK_DISPLAY_STATUS_SCREEN_CUSTOM
+    select LV_USE_CANVAS
+    help
+      A variant of the Strata status screen (am/nice-view-strata) with the
+      魅力 (miryoku) logo in place of the layer stack and the swell
+      animation. Left half: connection, link status, Bluetooth profiles,
+      logo, battery. Right half: link to the left half, logo, battery.
+      On a nice!view it replaces the stock status screen and needs
+      CONFIG_NICE_VIEW_WIDGET_STATUS=n.
+
+if MIRYOKU_STRATA
+
+config MIRYOKU_STRATA_ZEN
+    bool "Draw for the Corne-ish Zen's 80x128 e-paper panel"
+    help
+      Lay the screen out for the Corne-ish Zen's panel instead of the
+      nice!view. Needs ZMK's corneish_zen board patched to leave out its own
+      status screen (patches/zmk-corneish-zen-miryoku-strata.patch).
+
+config MIRYOKU_STRATA_DARK
+    bool "Light pixels on a dark background"
+    default y if !MIRYOKU_STRATA_ZEN
+    help
+      y: light icons on a dark background (Strata's look on the nice!view).
+      n: dark icons on a light background (the Zen's e-paper look).
+
+endif # MIRYOKU_STRATA

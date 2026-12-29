@@ -38,15 +38,21 @@ jobs:
           - name: corne_left
             board: 'nice_nano_v2'
             shield: 'corne_left nice_view_adapter nice_view'
+            strata: true
           - name: corne_right
             board: 'nice_nano_v2'
             shield: 'corne_right nice_view_adapter nice_view'
+            strata: true
           - name: corneish_zen_v2_left
             board: 'corneish_zen_v2_left'
             shield: ''
+            strata: true
+            zen: true
           - name: corneish_zen_v2_right
             board: 'corneish_zen_v2_right'
             shield: ''
+            strata: true
+            zen: true
           # beekeeb Toucan2 (42-key, Azoteq TPS43 trackpad on the right half).
           # Needs out-of-tree modules; `toucan: true` gates the clone step and
           # the -DZMK_EXTRA_MODULES argument so the other boards are untouched.
@@ -91,6 +97,14 @@ jobs:
         # battery (zmkfirmware/zmk#3207), not present in v0.3. Pinning also makes
         # builds reproducible. v0.3.0 still uses HWMv2 board names.
         run: git clone --branch v0.3.0 --depth 1 https://github.com/zmkfirmware/zmk.git zmk
+
+      - name: Patch ZMK for the Zen's Miryoku Strata screen
+        # The corneish_zen board always builds its own status screen, which
+        # clashes with the Miryoku Strata module's. The patch leaves the
+        # board's screen out when CONFIG_MIRYOKU_STRATA is set. ZMK is pinned
+        # above, so the patch keeps applying; it fails loudly if not.
+        if: matrix.zen
+        run: git -C zmk apply --verbose "${GITHUB_WORKSPACE}/miryoku_zmk/patches/zmk-corneish-zen-miryoku-strata.patch"
 
       - name: Cache Zephyr/modules
         uses: actions/cache@v4
@@ -159,6 +173,10 @@ jobs:
             # zmk-ble-midi lives in this repo (Bluetooth MIDI, see docs/MIDI.md).
             MIDI="${GITHUB_WORKSPACE}/miryoku_zmk/modules/zmk-ble-midi"
             args+=(-DZMK_EXTRA_MODULES="$M/toucan2;$M/azoteq;$M/input-zoom;$M/rgbled;$MIDI")
+          fi
+          if [ -n "${{ matrix.strata }}" ]; then
+            # Miryoku Strata status screen, in this repo (modules/miryoku-strata).
+            args+=(-DZMK_EXTRA_MODULES="${GITHUB_WORKSPACE}/miryoku_zmk/modules/miryoku-strata")
           fi
           west build "${args[@]}"
 

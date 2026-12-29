@@ -1,0 +1,4 @@
+name: miryoku-strata
+build:
+  cmake: .
+  kconfig: Kconfig

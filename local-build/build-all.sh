@@ -48,7 +48,8 @@ build() {  # name  board  shield(optional)
     -DBOARD_ROOT=$ZMK_DIR/app/module
     -DSHIELD_ROOT=$ZMK_DIR/app
     -DDTS_ROOT=$ZMK_DIR/app/module
-    "-DEXTRA_CONF_FILE=$CFG/pointing.conf;$CFG/no_deep_sleep.conf")
+    "-DEXTRA_CONF_FILE=$CFG/pointing.conf;$CFG/no_deep_sleep.conf"
+    -DZMK_EXTRA_MODULES=$MIRYOKU_DIR/modules/miryoku-strata)
   [[ -n $shield ]] && args+=(-DSHIELD="$shield")
   $WEST build "${args[@]}"
   [[ -f build/$name/zephyr/zmk.uf2 ]] || { echo "missing zmk.uf2 for $name"; return 1; }
@@ -60,6 +61,16 @@ build() {  # name  board  shield(optional)
 # board/soc/variant form that newer ZMK main accepts.
 build corne_left             nice_nano_v2            "corne_left nice_view_adapter nice_view"
 build corne_right            nice_nano_v2            "corne_right nice_view_adapter nice_view"
+# The Zen's Miryoku Strata screen needs ZMK's corneish_zen board patched to
+# leave out its own status screen (see modules/miryoku-strata/README.md).
+# Applied once to the local ZMK checkout; a no-op when it is already there.
+ZEN_PATCH=$MIRYOKU_DIR/patches/zmk-corneish-zen-miryoku-strata.patch
+if git -C "$ZMK_DIR" apply --check "$ZEN_PATCH" 2>/dev/null; then
+  git -C "$ZMK_DIR" apply "$ZEN_PATCH"
+  echo ">>> applied $ZEN_PATCH to $ZMK_DIR"
+elif ! git -C "$ZMK_DIR" apply --check -R "$ZEN_PATCH" 2>/dev/null; then
+  CURRENT="Zen patch"; echo "Zen patch does not apply to $ZMK_DIR (is it ZMK v0.3.0?)"; false
+fi
 build corneish_zen_v2_left   corneish_zen_v2_left
 build corneish_zen_v2_right  corneish_zen_v2_right
 
