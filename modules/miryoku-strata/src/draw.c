@@ -33,10 +33,11 @@
 #define BAND_BOTTOM (ROW_BATTERY - (SV_HEIGHT > 160 ? 8 : 2))
 /* Battery percentage: the 5x7 font at twice its size, 14 px tall. */
 #define BATTERY_SCALE 2
-/* Rows at the bottom of the panel hidden by the case: on the Toucan the
- * bottom ~10 of the 168 rows sit behind it (beekeeb's own screen draws
- * nothing below row 158). */
-#define BOTTOM_HIDDEN (SV_HEIGHT > 160 ? 10 : 0)
+/* Rows kept clear at the bottom of the panel: on the Toucan the bottom ~10
+ * of the 168 rows sit behind the case (beekeeb's own screen draws nothing
+ * below row 158); on the Zen a small gap so the battery row isn't flush
+ * with the edge. */
+#define BOTTOM_HIDDEN (SV_HEIGHT > 160 ? 10 : SV_HEIGHT <= 128 ? 3 : 0)
 #define ROW_BATTERY (SV_HEIGHT - BOTTOM_HIDDEN - 7 * BATTERY_SCALE)
 
 /* The profile circles spread over at most this width, centred. */
