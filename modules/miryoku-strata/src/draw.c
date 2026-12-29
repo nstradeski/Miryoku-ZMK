@@ -4,8 +4,7 @@
  * Central half, top to bottom:
  *
  *   connection icon (USB / Bluetooth) and link status, in the top corners
- *   one circle per Bluetooth profile, the selected one filled, empty ones
- *   (nothing paired) a small dot
+ *   one circle per Bluetooth profile, the selected one filled
  *   the 魅力 (miryoku) logo, or the MIDI panel in a MIDI mode
  *   battery: percentage, with a bolt while charging; optionally the right
  *   half's too, at the right end ("--" while the right is not linked)
@@ -151,15 +150,8 @@ static void draw_profiles(const struct sv_state *state) {
 
     for (int i = 0; i < count; i++) {
         int x = left + (count > 1 ? i * span / (count - 1) : span / 2);
-        if (i == state->profile_index) {
-            draw_icon(x, ROW_PROFILES, &sv_icon_profile_active);
-        } else if (state->profiles_empty & (1u << i)) {
-            draw_icon(x + (size - sv_icon_profile_empty.width) / 2,
-                      ROW_PROFILES + (sv_icon_profile.height - sv_icon_profile_empty.height) / 2,
-                      &sv_icon_profile_empty);
-        } else {
-            draw_icon(x, ROW_PROFILES, &sv_icon_profile);
-        }
+        draw_icon(x, ROW_PROFILES,
+                  i == state->profile_index ? &sv_icon_profile_active : &sv_icon_profile);
     }
 }
 
