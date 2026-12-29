@@ -40,6 +40,8 @@ struct sv_state {
     enum sv_output output;
     int profile_index;
     int profile_count;
+    /* Bit i set: profile i is empty (nothing paired), drawn as a small dot. */
+    uint32_t profiles_empty;
     bool connected;
     bool bonded;
 

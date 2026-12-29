@@ -8,7 +8,8 @@ nice!view (Typeractive Corne), the Corne-ish Zen's 80x128 e-paper and the
 Toucan2's 144x168 panel.
 
 - **Left half:** USB or Bluetooth badge and link status, the five Bluetooth
-  profiles (active one filled), the logo, battery %.
+  profiles (current one filled, paired ones hollow, empty ones a small dot),
+  the logo, battery %.
 - **Right half:** link to the left half, the logo, battery %. A right half
   cannot know the profile or layer in ZMK, so it shows only its own state.
 - **Both batteries on the left:** where the left half fetches the right's

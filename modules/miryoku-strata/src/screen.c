@@ -134,6 +134,7 @@ struct output_state {
     int profile_index;
     bool connected;
     bool bonded;
+    uint32_t profiles_empty;
 };
 
 static void output_update_cb(struct output_state output) {
@@ -141,6 +142,7 @@ static void output_update_cb(struct output_state output) {
     state.profile_index = output.profile_index;
     state.connected = output.connected;
     state.bonded = output.bonded;
+    state.profiles_empty = output.profiles_empty;
     state.profile_count = IS_ENABLED(CONFIG_ZMK_BLE) ? ZMK_BLE_PROFILE_COUNT : 0;
     redraw();
 }
@@ -162,6 +164,11 @@ static struct output_state output_get_state(const zmk_event_t *_eh) {
     output.profile_index = zmk_ble_active_profile_index();
     output.connected = zmk_ble_active_profile_is_connected();
     output.bonded = !zmk_ble_active_profile_is_open();
+    for (int i = 0; i < ZMK_BLE_PROFILE_COUNT && i < 32; i++) {
+        if (zmk_ble_profile_is_open(i)) {
+            output.profiles_empty |= 1u << i;
+        }
+    }
 #endif
     return output;
 }
