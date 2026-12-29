@@ -9,7 +9,6 @@ extern const struct sv_icon sv_icon_profile;
 extern const struct sv_icon sv_icon_profile_active;
 extern const struct sv_icon sv_icon_battery;
 extern const struct sv_icon sv_icon_charging;
-extern const struct sv_icon sv_icon_logo_large;
 extern const struct sv_icon sv_icon_logo_tall;
 extern const struct sv_icon sv_icon_logo_mid;
 extern const struct sv_icon sv_icon_logo_wide;

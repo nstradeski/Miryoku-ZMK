@@ -331,8 +331,8 @@ static void midi_update_cb(struct midi_view view) {
             } else {
                 snprintf(state.midi_lines[1], sizeof(state.midi_lines[1]), "L%s R%s", l, r);
             }
-            snprintf(state.midi_lines[2], sizeof(state.midi_lines[2]), "VEL %d", m->velocity);
-            snprintf(state.midi_lines[3], sizeof(state.midi_lines[3]), "CH %d", m->channel + 1);
+            snprintf(state.midi_lines[2], sizeof(state.midi_lines[2]), "VEL %d CH%d",
+                     m->velocity, m->channel + 1);
         }
     }
     redraw();

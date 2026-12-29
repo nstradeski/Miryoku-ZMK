@@ -7,9 +7,8 @@ it can be touched up by hand like any other icon. Run gen_assets.py after.
 
   python3 scripts/gen_logo.py [path/to/ipag.ttf]
 
-Four sizes, so the screen can pick the largest that fits its free space:
-  logo_large  two characters stacked, for the Toucan's 144x168 panel
-  logo_tall   two characters stacked, for the 68x160 nice!view
+Three sizes, so the screen can pick the largest that fits its free space:
+  logo_tall   two characters stacked, for the nice!view and the Toucan
   logo_mid    stacked, smaller, for the 80x128 Corne-ish Zen right half
   logo_wide   side by side, for the Corne-ish Zen left half
 """
@@ -61,7 +60,7 @@ def as_text(name, im):
 
 
 def main():
-    logos = [("logo_large", stacked(52)), ("logo_tall", stacked(48)), ("logo_mid", stacked(42)), ("logo_wide", side_by_side(36))]
+    logos = [("logo_tall", stacked(48)), ("logo_mid", stacked(42)), ("logo_wide", side_by_side(36))]
     block = [BEGIN, ""]
     for name, im in logos:
         block += as_text(name, im) + [""]

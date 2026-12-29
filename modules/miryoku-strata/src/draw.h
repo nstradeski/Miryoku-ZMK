@@ -53,7 +53,7 @@ struct sv_state {
      * MIDI modes). Upper-case text; the font has A-Z 0-9 + - . % # /. */
     bool midi;
     char midi_title[8];   /* the mode, e.g. "PIANO" */
-    char midi_lines[4][12];
+    char midi_lines[4][14];
 };
 
 /* Provided by the caller: set or clear one pixel of the portrait image. */

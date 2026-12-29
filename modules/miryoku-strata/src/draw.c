@@ -32,7 +32,11 @@
 #define BAND_BOTTOM (ROW_BATTERY - (SV_HEIGHT > 160 ? 8 : 2))
 /* Battery percentage: the 5x7 font at twice its size, 14 px tall. */
 #define BATTERY_SCALE 2
-#define ROW_BATTERY (SV_HEIGHT - 7 * BATTERY_SCALE)
+/* Rows at the bottom of the panel hidden by the case: on the Toucan the
+ * bottom ~10 of the 168 rows sit behind it (beekeeb's own screen draws
+ * nothing below row 158). */
+#define BOTTOM_HIDDEN (SV_HEIGHT > 160 ? 10 : 0)
+#define ROW_BATTERY (SV_HEIGHT - BOTTOM_HIDDEN - 7 * BATTERY_SCALE)
 
 /* The profile circles spread over at most this width, centred. */
 #define PROFILES_SPAN_MAX 76
@@ -157,7 +161,6 @@ static void draw_profiles(const struct sv_state *state) {
  */
 static void draw_logo(int band_top, int band_bottom) {
     static const struct sv_icon *const logos[] = {
-        &sv_icon_logo_large,
         &sv_icon_logo_tall,
         &sv_icon_logo_mid,
         &sv_icon_logo_wide,
@@ -234,28 +237,36 @@ static void draw_battery(const struct sv_state *state) {
     }
 }
 
-/* MIDI panel: the mode as large as it fits, then up to four lines. */
+/* MIDI panel: the mode as large as it fits, then up to four lines, spaced
+ * as widely as the band allows. */
 static void draw_midi(const struct sv_state *state, int band_top, int band_bottom) {
     int title_scale = fit_scale(state->midi_title, 3);
     int line_scale = 2;
-    for (int i = 0; i < 4; i++) {
-        int s = fit_scale(state->midi_lines[i], 2);
+    int lines = 0;
+    while (lines < 4 && state->midi_lines[lines][0] != '\0') {
+        int s = fit_scale(state->midi_lines[lines], 2);
         if (s < line_scale) {
             line_scale = s;
         }
-    }
-    int title_h = 7 * title_scale;
-    int line_h = 7 * line_scale + 3 * line_scale;
-    int lines = 0;
-    while (lines < 4 && state->midi_lines[lines][0] != '\0') {
         lines++;
     }
-    int height = title_h + 4 * line_scale + lines * line_h;
-    int y = band_top + (band_bottom - band_top - height) / 2;
+
+    int band = band_bottom - band_top;
+    int title_h = 7 * title_scale;
+    int gap = 3 * line_scale;
+    int height;
+    for (;;) {
+        height = title_h + gap + lines * (7 * line_scale + gap) - gap;
+        if (height <= band || gap <= 1) {
+            break;
+        }
+        gap--;
+    }
+    int y = band_top + (band - height) / 2;
 
     draw_text_centred(y, state->midi_title, title_scale);
-    y += title_h + 4 * line_scale;
-    for (int i = 0; i < lines; i++, y += line_h) {
+    y += title_h + gap;
+    for (int i = 0; i < lines; i++, y += 7 * line_scale + gap) {
         draw_text_centred(y, state->midi_lines[i], line_scale);
     }
 }

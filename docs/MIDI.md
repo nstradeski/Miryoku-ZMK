@@ -87,7 +87,7 @@ drawing code.*
   Scratch it shows the deck you're scratching (`DECK 1`).
 - **Line 2** is the octave, `OCT +1`, or both hands' octaves when they
   differ, e.g. `L-1 R+1`.
-- **Lines 3–4** are velocity and MIDI channel: `VEL 100`, `CH 1`.
+- **Line 3** is velocity and MIDI channel: `VEL 100 CH1`.
 
 ## Shared thumbs: an octave per hand
 
