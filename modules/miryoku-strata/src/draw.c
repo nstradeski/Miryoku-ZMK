@@ -23,6 +23,11 @@
 #define OUTPUT_INSET 0
 #define ROW_OUTPUT 0
 #define ROW_PROFILES (ROW_OUTPUT + OUTPUT_H + 8)
+
+/* The band between the profile row and the battery, shared by both halves so
+ * their logos line up; on the right half the profile row stays empty. */
+#define BAND_TOP (ROW_PROFILES + 8 + 6)
+#define BAND_BOTTOM (ROW_BATTERY - 2)
 /* Battery percentage: the 5x7 font at twice its size, 14 px tall. */
 #define BATTERY_SCALE 2
 #define ROW_BATTERY (SV_HEIGHT - 7 * BATTERY_SCALE)
@@ -129,10 +134,10 @@ static void draw_profiles(const struct sv_state *state) {
         return;
     }
     int size = sv_icon_profile.width;
-    /* Spread evenly over the width, up to PROFILES_SPAN_MAX: on the 68 px
-     * nice!view the first and last circles touch the sides and five 8 px
-     * circles leave exact 7 px gaps; wider panels keep them together. */
-    int width = SV_WIDTH < PROFILES_SPAN_MAX ? SV_WIDTH : PROFILES_SPAN_MAX;
+    /* Spread evenly over the width, inset from the sides, up to
+     * PROFILES_SPAN_MAX: on the 68 px nice!view five 8 px circles leave 6 px
+     * gaps and 2 px side margins; wider panels keep them together. */
+    int width = SV_WIDTH - 4 < PROFILES_SPAN_MAX ? SV_WIDTH - 4 : PROFILES_SPAN_MAX;
     int left = (SV_WIDTH - width) / 2;
     int span = width - size;
 
@@ -258,13 +263,13 @@ void sv_render(const struct sv_state *state) {
     draw_battery(state);
 
     if (state->peripheral) {
-        draw_logo(ROW_OUTPUT + OUTPUT_H + 2, ROW_BATTERY - 2);
+        draw_logo(BAND_TOP, BAND_BOTTOM);
     } else {
         draw_profiles(state);
         if (state->midi) {
-            draw_midi(state, ROW_PROFILES + sv_icon_profile.height + 2, ROW_BATTERY - 2);
+            draw_midi(state, BAND_TOP, BAND_BOTTOM);
         } else {
-            draw_logo(ROW_PROFILES + sv_icon_profile.height + 2, ROW_BATTERY - 2);
+            draw_logo(BAND_TOP, BAND_BOTTOM);
         }
     }
 }
