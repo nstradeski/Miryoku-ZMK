@@ -28,7 +28,8 @@
  * half has no profile row, so its logo is centred between the top icons and
  * the battery instead. */
 #define BAND_TOP (ROW_PROFILES + 8 + 6)
-#define BAND_BOTTOM (ROW_BATTERY - 2)
+/* Space above the battery row: more on the taller Toucan panel. */
+#define BAND_BOTTOM (ROW_BATTERY - (SV_HEIGHT > 160 ? 8 : 2))
 /* Battery percentage: the 5x7 font at twice its size, 14 px tall. */
 #define BATTERY_SCALE 2
 #define ROW_BATTERY (SV_HEIGHT - 7 * BATTERY_SCALE)

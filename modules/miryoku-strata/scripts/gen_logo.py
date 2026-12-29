@@ -61,7 +61,7 @@ def as_text(name, im):
 
 
 def main():
-    logos = [("logo_large", stacked(56)), ("logo_tall", stacked(48)), ("logo_mid", stacked(42)), ("logo_wide", side_by_side(36))]
+    logos = [("logo_large", stacked(52)), ("logo_tall", stacked(48)), ("logo_mid", stacked(42)), ("logo_wide", side_by_side(36))]
     block = [BEGIN, ""]
     for name, im in logos:
         block += as_text(name, im) + [""]
