@@ -127,10 +127,8 @@ How it fits together:
 ## Layout indicator
 
 While Colemak-DH (the EXTRA layer) is the active layout, the left screen
-shows a small dot in the battery row: between the two percentages on the
-Toucan, at the right edge on the Corne and Zen (one percentage, centred).
-QWERTY shows nothing.
-It finds the layout by the layer names Miryoku gives them ("Extra", and "Tap",
+shows a small dot centred in the top row, between the connection and link
+icons. QWERTY shows nothing. It finds the layout by the layer names Miryoku gives them ("Extra", and "Tap",
 which is QWERTY and so shows no dot). Switch with **Media thumb + T**
 (`&tog U_EXTRA`); the double-tap Media + W / Media + E locks still work.
 While Colemak is active the key helper's search follows it too.

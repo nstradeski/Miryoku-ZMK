@@ -59,8 +59,8 @@ struct sv_state {
     char midi_title[8];   /* the mode, e.g. "PIANO" */
     char midi_lines[4][14];
 
-    /* Left half: Colemak-DH is the active layout; a small dot in the
-     * battery row (nothing for QWERTY). */
+    /* Left half: Colemak-DH is the active layout; a small dot centred in
+     * the top row (nothing for QWERTY). */
     bool colemak;
 };
 

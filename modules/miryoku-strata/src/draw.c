@@ -241,23 +241,8 @@ static void draw_battery(const struct sv_state *state) {
         draw_icon(x, y + (7 * scale - sv_icon_charging.height) / 2, &sv_icon_charging);
     }
     sv_text(x + bolt, y, text, scale);
-    int own_end = x + bolt + sv_text_width(text, scale);
-    int peer_start = SV_WIDTH;
     if (state->peer) {
-        peer_start = SV_WIDTH - margin - sv_text_width(peer, scale);
-        sv_text(peer_start, y, peer, scale);
-    }
-
-    /* Colemak: a small dot, centred between the two percentages, or with a
-     * lone (centred) one at the right edge of the row; left out if it would
-     * touch the text. */
-    if (state->colemak) {
-        int dot = 2 * scale;
-        int dot_x = state->peer ? (own_end + peer_start - dot) / 2 : SV_WIDTH - margin - dot;
-        int limit = state->peer ? peer_start - 2 : SV_WIDTH - margin;
-        if (dot_x >= own_end + 2 && dot_x + dot <= limit) {
-            sv_rect(dot_x, y + (7 * scale - dot) / 2, dot, dot);
-        }
+        sv_text(SV_WIDTH - margin - sv_text_width(peer, scale), y, peer, scale);
     }
 }
 
@@ -295,8 +280,18 @@ static void draw_midi(const struct sv_state *state, int band_top, int band_botto
     }
 }
 
+/* Colemak: a small dot centred in the top row, between the connection and
+ * link icons; nothing for QWERTY. */
+static void draw_layout(const struct sv_state *state) {
+    if (state->colemak) {
+        int dot = SV_WIDTH >= 100 ? 6 : 4;
+        sv_rect((SV_WIDTH - dot) / 2, ROW_OUTPUT + (OUTPUT_H - dot) / 2, dot, dot);
+    }
+}
+
 void sv_render(const struct sv_state *state) {
     draw_output(state);
+    draw_layout(state);
     draw_battery(state);
 
     if (state->peripheral) {
