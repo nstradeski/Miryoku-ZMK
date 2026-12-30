@@ -1,7 +1,7 @@
 // Copyright 2022 Manna Harbour
 // https://github.com/manna-harbour/miryoku
 
-// Key helper on the left screen (both top outer pinky keys; see
+// Key helper on the left screen (hold the Media thumb, tap /; see
 // miryoku/miryoku_helper.h). Needs the miryoku-strata module.
 #define MIRYOKU_HELPER
 #include <dt-bindings/zmk/miryoku_helper.h>

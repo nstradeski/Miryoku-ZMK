@@ -43,6 +43,8 @@ STUB = r"""
 #include "miryoku/custom_config.h"
 #include "miryoku/miryoku_clipboard.h"
 #include "miryoku/miryoku_mousekeys.h"
+#define MIRYOKU_HELPER
+#include "miryoku/miryoku_helper.h"
 #include "miryoku/miryoku_babel/miryoku_layer_list.h"
 #include "miryoku/miryoku_babel/miryoku_layer_selection.h"
 #include "miryoku/miryoku_babel/miryoku_layer_alternatives.h"

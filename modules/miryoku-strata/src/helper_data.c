@@ -378,6 +378,10 @@ const struct sv_help_entry sv_help_entries[] = {
      "Lock the keyboard to the Media layer\n1. Hold LEFT-outer thumb (Esc) for Media\n2. Press left index, bottom row\nMedia: Browser controls, volume and track transport.",
      "lock layer switch media \017 media lock layer",
      2, 28, 36, 255},
+    {"Key helper", "Key helper",
+     "Search the keymap on the left screen: type, pick with Up/Down, Enter opens, Esc leaves\n1. Hold LEFT-outer thumb (Esc) for Media\n2. Press right pinky, bottom row\nMedia: Browser controls, volume and track transport.",
+     "key helper help search find screen keymap cheat sheet key helper",
+     2, 34, 36, 255},
     {"Stop", "Stop",
      "1. Hold LEFT-outer thumb (Esc) for Media\n2. Press right inner thumb (Enter)\nMedia: Browser controls, volume and track transport.",
      "stop playback stop stop",
@@ -876,4 +880,4 @@ const struct sv_help_entry sv_help_entries[] = {
      10, 34, 255, 255},
 };
 
-const int sv_help_entry_count = 214;
+const int sv_help_entry_count = 215;

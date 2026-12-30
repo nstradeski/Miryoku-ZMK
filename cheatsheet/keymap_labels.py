@@ -108,6 +108,8 @@ BEHAVIORS = {
     "u_caps_word": ("Caps Word", "Capitalises the next word (shift = Caps Lock)", "caps word capital shout"),
     "bootloader": ("Bootloader", "Reboot into UF2 bootloader for flashing", "bootloader flash reset dfu uf2 firmware"),
     "sys_reset": ("Reset", "Reset the keyboard", "reset reboot restart"),
+    "hlp": ("Key helper", "Search the keymap on the left screen: type, pick with Up/Down, Enter opens, Esc leaves",
+            "key helper help search find screen keymap cheat sheet"),
 }
 
 # Mouse keys

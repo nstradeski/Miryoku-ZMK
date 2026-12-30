@@ -86,8 +86,9 @@ Zen, `-DSV_WIDTH=144 -DSV_HEIGHT=168` for the Toucan).
 
 ## Key helper
 
-The cheat sheet's search, on the keyboard: press **both top outer pinky keys
-together** and the left screen turns into a search box. While it is on, every
+The cheat sheet's search, on the keyboard: **hold the Media thumb (left
+outer, Esc) and tap `/`** (the `?` key) and the left screen turns into a
+search box. While it is on, every
 key goes to the screen, not the computer.
 
 | Key | Does |
@@ -98,7 +99,7 @@ key goes to the screen, not the computer.
 | Enter thumb (or bottom-right outer) | open the match; Enter, Bksp or Esc go back |
 | Esc thumb (or the left outer column) | clear the search; with it empty, leave the helper |
 
-The same combo also leaves it from anywhere. The detail page draws all 42 keys
+The detail page draws all 42 keys
 with the ones to press filled in and numbered in order (1 the thumb holding
 the layer, 2 Shift if needed, then the key itself; on the small screens they
 are filled without numbers), and the description below scrolls.
@@ -116,7 +117,7 @@ How it fits together:
   feeds it keys; `HLP_TOGGLE` turns the helper and its layer on and off. Key
   codes are in `include/dt-bindings/zmk/miryoku_helper.h`.
 - The keymap side is `miryoku/miryoku_helper.h` (the HELPER layer, always the
-  top layer) and `miryoku/miryoku_helper.dtsi` (the behavior and the combo),
+  top layer) and `miryoku/miryoku_helper.dtsi` (the behavior; the on key is `U_HELP` on the MEDIA layer),
   turned on by `#define MIRYOKU_HELPER` in the keyboard's `.keymap`.
 - Only the central (left) half's screen shows it.
 - `CONFIG_MIRYOKU_STRATA_HELPER` is on whenever the keymap defines `&hlp`.
