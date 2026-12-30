@@ -52,13 +52,13 @@ config MIRYOKU_STRATA_DARK
       n: dark icons on a light background (the Zen's e-paper look).
 
 config MIRYOKU_STRATA_LAYOUT
-    bool "Left half shows the typing layout (QWERTY / COLEMAK / TAP)"
+    bool "Left half marks Colemak-DH with a dot in the battery row"
     default y
     depends on !ZMK_SPLIT || ZMK_SPLIT_ROLE_CENTRAL
     help
-      A tag under the logo naming the active alphas, from the layers
-      Miryoku names "Extra" (shown as COLEMAK) and "Tap" (TAP) above BASE
-      (QWERTY).
+      A small dot between the battery percentages while the layer Miryoku
+      names "Extra" (Colemak-DH here) is the active layout; nothing for
+      QWERTY (BASE, or TAP above it).
 
 config MIRYOKU_STRATA_HELPER
     bool "Key helper: search the keymap on the screen"

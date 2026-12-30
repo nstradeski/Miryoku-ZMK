@@ -390,8 +390,7 @@ struct layout_state {
 };
 
 static void layout_update_cb(struct layout_state layout) {
-    static const char *const names[] = {"qwerty", "colemak", "tap"};
-    strncpy(state.layout, names[layout.layout], sizeof(state.layout) - 1);
+    state.colemak = layout.layout == LAYOUT_COLEMAK;
     redraw();
 }
 

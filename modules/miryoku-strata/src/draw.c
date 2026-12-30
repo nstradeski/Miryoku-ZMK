@@ -241,8 +241,21 @@ static void draw_battery(const struct sv_state *state) {
         draw_icon(x, y + (7 * scale - sv_icon_charging.height) / 2, &sv_icon_charging);
     }
     sv_text(x + bolt, y, text, scale);
+    int own_end = x + bolt + sv_text_width(text, scale);
+    int peer_start = SV_WIDTH;
     if (state->peer) {
-        sv_text(SV_WIDTH - margin - sv_text_width(peer, scale), y, peer, scale);
+        peer_start = SV_WIDTH - margin - sv_text_width(peer, scale);
+        sv_text(peer_start, y, peer, scale);
+    }
+
+    /* Colemak: a small dot, centred between the two percentages (or just
+     * after a lone one), left out if it would touch them. */
+    if (state->colemak) {
+        int dot = 2 * scale;
+        int dot_x = state->peer ? (own_end + peer_start - dot) / 2 : own_end + 2 * scale;
+        if (dot_x >= own_end + 2 && dot_x + dot <= peer_start - 2) {
+            sv_rect(dot_x, y + (7 * scale - dot) / 2, dot, dot);
+        }
     }
 }
 
@@ -280,14 +293,6 @@ static void draw_midi(const struct sv_state *state, int band_top, int band_botto
     }
 }
 
-/* The typing layout as small plain text ending at band_bottom; returns its
- * top row. */
-static int draw_layout(const char *layout, int band_bottom) {
-    int y = band_bottom - 8;
-    sv_text((SV_WIDTH - sv_text_width(layout, 1)) / 2, y, layout, 1);
-    return y;
-}
-
 void sv_render(const struct sv_state *state) {
     draw_output(state);
     draw_battery(state);
@@ -298,9 +303,6 @@ void sv_render(const struct sv_state *state) {
         draw_profiles(state);
         if (state->midi) {
             draw_midi(state, BAND_TOP, BAND_BOTTOM);
-        } else if (state->layout[0] != '\0') {
-            int tag_top = draw_layout(state->layout, BAND_BOTTOM - (SV_HEIGHT > 160 ? 0 : 2));
-            draw_logo(BAND_TOP, tag_top - 2);
         } else {
             draw_logo(BAND_TOP, BAND_BOTTOM);
         }
