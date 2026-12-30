@@ -38,6 +38,8 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 #include <zmk/endpoints.h>
 #include <zmk/events/ble_active_profile_changed.h>
 #include <zmk/events/endpoint_changed.h>
+#include <zmk/events/layer_state_changed.h>
+#include <zmk/keymap.h>
 #else
 #include <zmk/split/bluetooth/peripheral.h>
 #include <zmk/events/split_peripheral_status_changed.h>
@@ -89,6 +91,38 @@ static lv_color_t cbuf[PANEL_W * PANEL_H];
 
 static struct sv_state state = {.peripheral = !SV_CENTRAL};
 
+#if SV_CENTRAL
+/* Typing layout: which alphas are active, as the tag under the logo, and
+ * for the key helper's search. Found by layer name, as Miryoku names them:
+ * EXTRA ("Extra", Colemak-DH here) and TAP ("Tap", QWERTY without home-row
+ * mods) sit above BASE (QWERTY). */
+
+enum layout { LAYOUT_QWERTY, LAYOUT_COLEMAK, LAYOUT_TAP };
+
+static int layer_named(const char *name) {
+    for (int i = 0; i < ZMK_KEYMAP_LAYERS_LEN; i++) {
+        zmk_keymap_layer_id_t id = zmk_keymap_layer_index_to_id(i);
+        const char *layer_name = zmk_keymap_layer_name(id);
+        if (layer_name != NULL && strcmp(layer_name, name) == 0) {
+            return id;
+        }
+    }
+    return -1;
+}
+
+static enum layout current_layout(void) {
+    int tap = layer_named("Tap");
+    int extra = layer_named("Extra");
+    if (tap >= 0 && zmk_keymap_layer_active(tap)) {
+        return LAYOUT_TAP;
+    }
+    if (extra >= 0 && zmk_keymap_layer_active(extra)) {
+        return LAYOUT_COLEMAK;
+    }
+    return LAYOUT_QWERTY;
+}
+#endif
+
 void sv_px(int x, int y, bool on) {
     if (x < 0 || x >= SV_WIDTH || y < 0 || y >= SV_HEIGHT) {
         return;
@@ -133,6 +167,22 @@ static void helper_work_cb(struct k_work *work) {
 
 static K_WORK_DEFINE(helper_work, helper_work_cb);
 
+/* The helper layer sends the letter printed at each key's QWERTY position;
+ * while Colemak-DH is active, type what that layout puts there instead. */
+static int colemak_key(int key) {
+    static const char qwerty[] = "qwertyuiop" "asdfghjkl'" "zxcvbnm,./";
+    static const char colemak[] = "qwfpbjluy'" "arstgmneio" "zxcdvkh,./";
+    if (current_layout() != LAYOUT_COLEMAK) {
+        return key;
+    }
+    for (int i = 0; qwerty[i] != '\0'; i++) {
+        if (qwerty[i] == key) {
+            return colemak[i];
+        }
+    }
+    return key;
+}
+
 void sv_helper_key(int key, int layer_index) {
     zmk_keymap_layer_id_t layer = zmk_keymap_layer_index_to_id(layer_index);
 
@@ -143,7 +193,7 @@ void sv_helper_key(int key, int layer_index) {
         if (helper_on) {
             sv_help_reset();
         }
-    } else if (helper_on && !sv_help_input(key)) {
+    } else if (helper_on && !sv_help_input(colemak_key(key))) {
         helper_on = false;
     }
     bool now_on = helper_on;
@@ -333,6 +383,26 @@ ZMK_SUBSCRIPTION(sv_peer_battery, zmk_peripheral_battery_state_changed);
 
 #endif /* CONFIG_MIRYOKU_STRATA_PERIPHERAL_STATUS */
 
+/* Typing layout tag (see current_layout()). */
+#if IS_ENABLED(CONFIG_MIRYOKU_STRATA_LAYOUT)
+struct layout_state {
+    enum layout layout;
+};
+
+static void layout_update_cb(struct layout_state layout) {
+    static const char *const names[] = {"qwerty", "colemak", "tap"};
+    strncpy(state.layout, names[layout.layout], sizeof(state.layout) - 1);
+    redraw();
+}
+
+static struct layout_state layout_get_state(const zmk_event_t *_eh) {
+    return (struct layout_state){.layout = current_layout()};
+}
+
+ZMK_DISPLAY_WIDGET_LISTENER(sv_layout, struct layout_state, layout_update_cb, layout_get_state)
+ZMK_SUBSCRIPTION(sv_layout, zmk_layer_state_changed);
+#endif
+
 #if IS_ENABLED(CONFIG_ZMK_BLE_MIDI)
 
 /* MIDI panel (zmk-ble-midi): the mode, then key / octave / velocity /
@@ -454,6 +524,9 @@ lv_obj_t *zmk_display_status_screen() {
     sv_battery_init();
 #if SV_CENTRAL
     sv_output_init();
+#if IS_ENABLED(CONFIG_MIRYOKU_STRATA_LAYOUT)
+    sv_layout_init();
+#endif
 #if IS_ENABLED(CONFIG_MIRYOKU_STRATA_PERIPHERAL_STATUS)
     sv_peer_battery_init();
 #endif

@@ -123,3 +123,14 @@ How it fits together:
 - `CONFIG_MIRYOKU_STRATA_HELPER` is on whenever the keymap defines `&hlp`.
 - The font now has lower case, punctuation and the ⌥ ⇧ ⌘ ⌃ ↑ ↓ ⏎ symbols,
   stored at control codes (`SV_SYM_*`).
+
+## Layout indicator
+
+The left screen names the active alphas in small text under the logo:
+`qwerty` (BASE), `colemak` (EXTRA, Colemak-DH) or `tap` (TAP: QWERTY
+without home-row mods). It finds them by the layer names Miryoku gives them
+("Extra", "Tap"). Switch with **Media thumb + T** (`&tog U_EXTRA`); the
+double-tap Media + W / Media + E locks still work. While Colemak is active the
+key helper's search follows it too. `CONFIG_MIRYOKU_STRATA_LAYOUT=n` hides it.
+
+![Layout indicator](../../docs/layout-indicator-preview.png)

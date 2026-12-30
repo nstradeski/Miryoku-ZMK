@@ -159,6 +159,18 @@ def resolve(binding):
         return out(f"→ {pretty}", "lock layer", f"Lock the keyboard to the {pretty} layer",
                    f"lock layer switch {pretty}")
 
+    m = re.fullmatch(r"&tog (\d+)", b)
+    if m:
+        idx = int(m.group(1))
+        lname = LAYER_NAMES[idx] if idx < len(LAYER_NAMES) else str(idx)
+        if lname == "EXTRA":
+            return out("QWERTY ⇄ Colemak", "layout", "Switch between QWERTY and Colemak-DH "
+                       "(the left screen shows which)",
+                       "layout toggle switch qwerty colemak colemak-dh alphas extra")
+        pretty = LAYERS.get(lname, {}).get("name", lname)
+        return out(f"⇄ {pretty}", "toggle layer", f"Toggle the {pretty} layer on or off",
+                   f"toggle layer {pretty}")
+
     m = re.fullmatch(r"&u_bt_sel_(\d)", b)
     if m:
         n = m.group(1)

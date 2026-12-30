@@ -280,6 +280,14 @@ static void draw_midi(const struct sv_state *state, int band_top, int band_botto
     }
 }
 
+/* The typing layout as small plain text ending at band_bottom; returns its
+ * top row. */
+static int draw_layout(const char *layout, int band_bottom) {
+    int y = band_bottom - 8;
+    sv_text((SV_WIDTH - sv_text_width(layout, 1)) / 2, y, layout, 1);
+    return y;
+}
+
 void sv_render(const struct sv_state *state) {
     draw_output(state);
     draw_battery(state);
@@ -290,6 +298,9 @@ void sv_render(const struct sv_state *state) {
         draw_profiles(state);
         if (state->midi) {
             draw_midi(state, BAND_TOP, BAND_BOTTOM);
+        } else if (state->layout[0] != '\0') {
+            int tag_top = draw_layout(state->layout, BAND_BOTTOM - (SV_HEIGHT > 160 ? 0 : 2));
+            draw_logo(BAND_TOP, tag_top - 2);
         } else {
             draw_logo(BAND_TOP, BAND_BOTTOM);
         }

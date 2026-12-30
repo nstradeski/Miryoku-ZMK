@@ -306,6 +306,10 @@ const struct sv_help_entry sv_help_entries[] = {
      "1. Hold LEFT-middle thumb (Space) for Nav\n2. Press right outer thumb (Del)\nNav: Arrows, Home/End/PgUp/PgDn and the clipboard cluster, plus Esc / Tab / Space on the left hand for Full Keyboard Access.\nAlso on: Tap",
      "delete forward del del",
      1, 41, 37, 255},
+    {"QWERTY ? Colemak", "QWERTY ? Colemak",
+     "Switch between QWERTY and Colemak-DH (the left screen shows which)\n1. Hold LEFT-outer thumb (Esc) for Media\n2. Press left inner, top row\nMedia: Browser controls, volume and track transport.",
+     "layout toggle switch qwerty colemak colemak-dh alphas extra qwerty ? colemak layout",
+     2, 5, 36, 255},
     {"Back", "Back",
      "Back (\003[) - with Shift: Forward (\003])\n1. Hold LEFT-outer thumb (Esc) for Media\n2. Press right inner, top row\nMedia: Browser controls, volume and track transport.",
      "back forward history navigate browser \003[ \003] back \002 forward",
@@ -880,4 +884,4 @@ const struct sv_help_entry sv_help_entries[] = {
      10, 34, 255, 255},
 };
 
-const int sv_help_entry_count = 215;
+const int sv_help_entry_count = 216;
