@@ -59,6 +59,11 @@ build() {  # name  board  shield(optional)
 
 # v0.3.0 (pinned, see CUSTOM_BUILD.md) uses flat board names, not the
 # board/soc/variant form that newer ZMK main accepts.
+# The key helper's data (modules/miryoku-strata/src/helper_data.c) comes from
+# the keymap too; refresh it before compiling.
+CURRENT="key helper data"
+python3 "$MIRYOKU_DIR/cheatsheet/build.py" --helper-only
+
 build corne_left             nice_nano_v2            "corne_left nice_view_adapter nice_view"
 build corne_right            nice_nano_v2            "corne_right nice_view_adapter nice_view"
 # The Zen's Miryoku Strata screen needs ZMK's corneish_zen board patched to

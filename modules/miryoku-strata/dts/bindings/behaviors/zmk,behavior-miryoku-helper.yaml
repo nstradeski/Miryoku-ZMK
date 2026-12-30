@@ -1,0 +1,15 @@
+description: |
+  Miryoku Strata key helper: search the keymap on the left half's screen.
+  Bind the toggle (HLP_TOGGLE) to a combo, and the helper keys (letters,
+  HLP_UP, HLP_ENTER...) on the helper layer; see
+  dt-bindings/zmk/miryoku_helper.h and the module's README.
+
+compatible: "zmk,behavior-miryoku-helper"
+
+include: one_param.yaml
+
+properties:
+  layer:
+    type: int
+    required: true
+    description: The helper layer, turned on and off with the helper.

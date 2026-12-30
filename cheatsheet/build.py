@@ -8,7 +8,8 @@ matches what is flashed -- no hand-transcribed tables to drift out of date.
     python3 cheatsheet/build.py
 
 Writes cheatsheet/miryoku-cheatsheet.html (self-contained: open in a browser, or
-let Hammerspoon host it -- see cheatsheet/hammerspoon.lua).
+let Hammerspoon host it -- see cheatsheet/hammerspoon.lua), and the same search
+index for the on-keyboard key helper: modules/miryoku-strata/src/helper_data.c.
 """
 
 import json
@@ -304,8 +305,21 @@ def build():
     return {"layers": layers_out, "index": merged}
 
 
+HELPER_C = os.path.join(ROOT, "modules", "miryoku-strata", "src", "helper_data.c")
+
+
 def main():
+    """Write the HTML cheat sheet and the keyboard helper's data.
+
+    --helper-only skips the HTML (the firmware build uses it to refresh the
+    helper data before compiling)."""
+    from helper_export import write_helper_c
+
     data = build()
+    n = write_helper_c(data, LAYERS, LAYER_ORDER, HELPER_C)
+    print(f"wrote {HELPER_C}  ({n} helper entries)")
+    if "--helper-only" in sys.argv:
+        return
     tpl = open(os.path.join(HERE, "template.html"), encoding="utf-8").read()
     html = tpl.replace("/*__DATA__*/null", json.dumps(data, ensure_ascii=False))
     dest = os.path.join(HERE, "miryoku-cheatsheet.html")

@@ -1,0 +1,25 @@
+// Key helper behavior and on / off combo; see miryoku_helper.h.
+
+/ {
+  behaviors {
+    hlp: miryoku_helper {
+      compatible = "zmk,behavior-miryoku-helper";
+      #binding-cells = <1>;
+      layer = <U_HELPER>;
+    };
+  };
+
+  combos {
+    compatible = "zmk,combos";
+    // The typing layers and the helper itself, not the MIDI layers, where the
+    // outer keys are notes. require-prior-idle-ms: while typing, the two keys
+    // act alone immediately and never wait on the combo.
+    combo_helper {
+      timeout-ms = <50>;
+      require-prior-idle-ms = <150>;
+      key-positions = <U_HELPER_COMBO_KEYS>;
+      layers = <U_BASE U_EXTRA U_TAP U_BUTTON U_NAV U_MOUSE U_MEDIA U_NUM U_SYM U_FUN U_WINDOW U_HELPER>;
+      bindings = <&hlp HLP_TOGGLE>;
+    };
+  };
+};

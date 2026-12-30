@@ -37,7 +37,7 @@
  * of the 168 rows sit behind the case (beekeeb's own screen draws nothing
  * below row 158); on the Zen a small gap so the battery row isn't flush
  * with the edge. */
-#define BOTTOM_HIDDEN (SV_HEIGHT > 160 ? 10 : SV_HEIGHT <= 128 ? 3 : 0)
+#define BOTTOM_HIDDEN (SV_HEIGHT - SV_VISIBLE_HEIGHT + (SV_HEIGHT <= 128 ? 3 : 0))
 #define ROW_BATTERY (SV_HEIGHT - BOTTOM_HIDDEN - 7 * BATTERY_SCALE)
 
 /* The profile circles spread over at most this width, centred. */
@@ -60,17 +60,23 @@ static void draw_icon(int x, int y, const struct sv_icon *icon) {
     draw_bitmap(x, y, icon->width, icon->height, icon->data);
 }
 
-static void draw_rect(int x, int y, int width, int height) {
+static bool ink = true;
+
+void sv_ink(bool on) {
+    ink = on;
+}
+
+void sv_rect(int x, int y, int width, int height) {
     for (int row = 0; row < height; row++) {
         for (int col = 0; col < width; col++) {
-            sv_px(x + col, y + row, true);
+            sv_px(x + col, y + row, ink);
         }
     }
 }
 
 /* Text in the 5x7 font, each pixel drawn as a scale x scale block, glyphs one
  * (scaled) pixel apart. Characters the font lacks are drawn blank. */
-static int text_width(const char *text, int scale) {
+int sv_text_width(const char *text, int scale) {
     int n = 0;
     while (text[n] != '\0') {
         n++;
@@ -78,17 +84,17 @@ static int text_width(const char *text, int scale) {
     return n > 0 ? (n * 6 - 1) * scale : 0;
 }
 
-static void draw_text(int x, int y, const char *text, int scale) {
+void sv_text(int x, int y, const char *text, int scale) {
     for (; *text != '\0'; text++, x += 6 * scale) {
         unsigned char c = (unsigned char)*text;
-        if (c < 32 || c > 127) {
+        if (c > 127) {
             continue;
         }
-        for (int row = 0; row < 7; row++) {
-            uint8_t bits = sv_font5x7[c - 32][row];
+        for (int row = 0; row < 8; row++) {
+            uint8_t bits = sv_font[c][row];
             for (int col = 0; col < 5; col++) {
                 if (bits & (0x10 >> col)) {
-                    draw_rect(x + col * scale, y + row * scale, scale, scale);
+                    sv_rect(x + col * scale, y + row * scale, scale, scale);
                 }
             }
         }
@@ -98,14 +104,14 @@ static void draw_text(int x, int y, const char *text, int scale) {
 /* Largest scale (up to max_scale) at which the text fits the screen width. */
 static int fit_scale(const char *text, int max_scale) {
     int scale = max_scale;
-    while (scale > 1 && text_width(text, scale) > SV_WIDTH) {
+    while (scale > 1 && sv_text_width(text, scale) > SV_WIDTH) {
         scale--;
     }
     return scale;
 }
 
 static void draw_text_centred(int y, const char *text, int scale) {
-    draw_text((SV_WIDTH - text_width(text, scale)) / 2, y, text, scale);
+    sv_text((SV_WIDTH - sv_text_width(text, scale)) / 2, y, text, scale);
 }
 
 static void draw_output(const struct sv_state *state) {
@@ -217,15 +223,15 @@ static void draw_battery(const struct sv_state *state) {
     /* Keep the two-sided row off the edges where the panel has room. */
     int margin = SV_WIDTH >= 100 ? 4 : 0;
     int scale = BATTERY_SCALE;
-    int width = text_width(text, scale) + bolt;
+    int width = sv_text_width(text, scale) + bolt;
     int gap = 4 * scale;
     if (state->peer) {
-        while (scale > 1 && bolt + text_width(own, scale) + gap + text_width(peer, scale) >
+        while (scale > 1 && bolt + sv_text_width(own, scale) + gap + sv_text_width(peer, scale) >
                                 SV_WIDTH - 2 * margin) {
             scale--;
             gap = 4 * scale;
         }
-        width = text_width(own, scale) + bolt;
+        width = sv_text_width(own, scale) + bolt;
     }
 
     int y = ROW_BATTERY + (7 * BATTERY_SCALE - 7 * scale) / 2;
@@ -234,9 +240,9 @@ static void draw_battery(const struct sv_state *state) {
     if (state->charging) {
         draw_icon(x, y + (7 * scale - sv_icon_charging.height) / 2, &sv_icon_charging);
     }
-    draw_text(x + bolt, y, text, scale);
+    sv_text(x + bolt, y, text, scale);
     if (state->peer) {
-        draw_text(SV_WIDTH - margin - text_width(peer, scale), y, peer, scale);
+        sv_text(SV_WIDTH - margin - sv_text_width(peer, scale), y, peer, scale);
     }
 }
 

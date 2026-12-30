@@ -14,7 +14,15 @@ if(CONFIG_MIRYOKU_STRATA)
     ${CMAKE_CURRENT_SOURCE_DIR}/src/draw.c
     ${CMAKE_CURRENT_SOURCE_DIR}/src/screen.c
   )
+  if(CONFIG_MIRYOKU_STRATA_HELPER)
+    list(APPEND MIRYOKU_STRATA_SOURCES
+      ${CMAKE_CURRENT_SOURCE_DIR}/src/behavior_helper.c
+      ${CMAKE_CURRENT_SOURCE_DIR}/src/helper.c
+      ${CMAKE_CURRENT_SOURCE_DIR}/src/helper_data.c
+    )
+  endif()
   target_sources(app PRIVATE ${MIRYOKU_STRATA_SOURCES})
+  target_include_directories(app PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
   if(CONFIG_MIRYOKU_STRATA_PANEL_ZEN)
     set_source_files_properties(${MIRYOKU_STRATA_SOURCES} TARGET_DIRECTORY app
       PROPERTIES COMPILE_DEFINITIONS "SV_WIDTH=80;SV_HEIGHT=128")

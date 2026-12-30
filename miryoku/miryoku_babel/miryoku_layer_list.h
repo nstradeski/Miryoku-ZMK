@@ -24,6 +24,13 @@ MIRYOKU_X(MIDI_MODE,  "Mode")
 #define U_MIRYOKU_LAYER_MIDI
 #endif
 
+// The key helper's layer (miryoku/miryoku_helper.h), always the top layer.
+#if defined (MIRYOKU_HELPER)
+#define U_MIRYOKU_LAYER_HELPER MIRYOKU_X(HELPER, "Help")
+#else
+#define U_MIRYOKU_LAYER_HELPER
+#endif
+
 #define MIRYOKU_LAYER_LIST \
 MIRYOKU_X(BASE,   "Base") \
 MIRYOKU_X(EXTRA,  "Extra") \
@@ -36,7 +43,8 @@ MIRYOKU_X(NUM,    "Num") \
 MIRYOKU_X(SYM,    "Sym") \
 MIRYOKU_X(FUN,    "Fun") \
 MIRYOKU_X(WINDOW, "Window") \
-U_MIRYOKU_LAYER_MIDI
+U_MIRYOKU_LAYER_MIDI \
+U_MIRYOKU_LAYER_HELPER
 
 #define U_BASE   0
 #define U_EXTRA  1
@@ -58,5 +66,10 @@ U_MIRYOKU_LAYER_MIDI
 #define U_MIDI_SCRATCH 17
 #define U_MIDI_ACCORD 18
 #define U_MIDI_MODE  19
+#if defined (MIRYOKU_MIDI)
+#define U_HELPER 20
+#else
+#define U_HELPER 11
+#endif
 
 #endif

@@ -91,6 +91,21 @@ jobs:
         with:
           path: 'miryoku_zmk'
 
+      - name: Refresh the key helper's data
+        # The on-keyboard key helper (modules/miryoku-strata) searches the same
+        # index as the cheat sheet. Regenerate it from this commit's keymap so
+        # the firmware never ships a stale copy (the cheatsheet job commits it
+        # back). build.py needs cpp; without it the committed copy is used.
+        if: matrix.strata || matrix.toucan
+        working-directory: miryoku_zmk
+        shell: bash
+        run: |
+          if command -v cpp >/dev/null && command -v python3 >/dev/null; then
+            python3 cheatsheet/build.py --helper-only
+          else
+            echo "::notice::cpp/python3 not in the build image; using the committed helper_data.c"
+          fi
+
       - name: Clone ZMK
         # Pinned to the v0.3.0 release (not main): ZMK main has a deep-sleep
         # regression where the split CENTRAL half fails to wake and drains the
@@ -229,14 +244,15 @@ jobs:
         if: github.event_name != 'pull_request'
         env:
           SHEET: cheatsheet/miryoku-cheatsheet.html
+          HELPER: modules/miryoku-strata/src/helper_data.c
         run: |
-          if git diff --quiet -- "$SHEET"; then
+          if git diff --quiet -- "$SHEET" "$HELPER"; then
             echo "Cheat sheet already up to date; nothing to commit."
             exit 0
           fi
           git config user.name  'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add "$SHEET"
+          git add "$SHEET" "$HELPER"
           git commit -m 'chore(cheatsheet): regenerate from keymap [skip ci]'
           for i in 1 2 3; do
             if git pull --rebase --autostash origin "$GITHUB_REF_NAME" \

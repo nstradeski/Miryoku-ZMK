@@ -32,6 +32,10 @@ MIRYOKU_LAYER_LIST
 
 #include "miryoku_mousekeys.dtsi"
 
+#if defined (MIRYOKU_HELPER)
+  #include "miryoku_helper.dtsi"
+#endif
+
 #if defined (MIRYOKU_KLUDGE_THUMBCOMBOS)
   #include "miryoku_kludge_thumbcombos.dtsi"
 #endif

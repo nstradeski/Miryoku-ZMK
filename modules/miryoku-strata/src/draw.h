@@ -24,6 +24,10 @@
 #define SV_HEIGHT 160
 #endif
 
+/* Rows actually visible: on the Toucan the bottom ~10 of the panel's 168
+ * rows sit behind the case (beekeeb's own screen draws nothing below 158). */
+#define SV_VISIBLE_HEIGHT (SV_HEIGHT > 160 ? SV_HEIGHT - 10 : SV_HEIGHT)
+
 enum sv_output {
     SV_OUTPUT_NONE,
     SV_OUTPUT_USB,
@@ -60,3 +64,12 @@ struct sv_state {
 void sv_px(int x, int y, bool on);
 
 void sv_render(const struct sv_state *state);
+
+/* Drawing helpers, also used by the key helper (helper.c): a filled
+ * rectangle, and text in the 5x7 font (each pixel a scale x scale block,
+ * glyphs 6 * scale apart; lower case descends one row below the 7 rows). */
+void sv_rect(int x, int y, int width, int height);
+/* Colour for sv_rect and sv_text: true (default) lit, false background. */
+void sv_ink(bool on);
+void sv_text(int x, int y, const char *text, int scale);
+int sv_text_width(const char *text, int scale);

@@ -47,6 +47,19 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
 #include "draw.h"
 
+#if IS_ENABLED(CONFIG_MIRYOKU_STRATA_HELPER)
+#include <dt-bindings/zmk/miryoku_helper.h>
+#include <zmk/keymap.h>
+
+#include "helper.h"
+#include "screen_helper.h"
+
+BUILD_ASSERT(HLP_UP == SV_HELP_KEY_UP && HLP_DOWN == SV_HELP_KEY_DOWN &&
+                 HLP_BKSP == SV_HELP_KEY_BKSP && HLP_ENTER == SV_HELP_KEY_ENTER &&
+                 HLP_ESC == SV_HELP_KEY_ESC,
+             "helper key codes differ between the devicetree header and helper.h");
+#endif
+
 #if IS_ENABLED(CONFIG_MIRYOKU_STRATA_PANEL_ZEN)
 #define PANEL_W SV_WIDTH
 #define PANEL_H SV_HEIGHT
@@ -83,6 +96,14 @@ void sv_px(int x, int y, bool on) {
     cbuf[PANEL_INDEX(x, y)] = on ? FOREGROUND : BACKGROUND;
 }
 
+#if IS_ENABLED(CONFIG_MIRYOKU_STRATA_HELPER)
+/* Key helper (helper.c): while it is on, it has the whole screen. Its keys
+ * arrive from the &hlp behavior in ZMK's event context; the screen is drawn
+ * on the display work queue; the lock keeps the two apart. */
+static K_MUTEX_DEFINE(helper_lock);
+static bool helper_on;
+#endif
+
 static void redraw(void) {
     if (canvas == NULL) {
         return;
@@ -91,9 +112,52 @@ static void redraw(void) {
     for (int i = 0; i < PANEL_W * PANEL_H; i++) {
         cbuf[i] = background;
     }
+#if IS_ENABLED(CONFIG_MIRYOKU_STRATA_HELPER)
+    k_mutex_lock(&helper_lock, K_FOREVER);
+    if (helper_on) {
+        sv_help_render();
+    } else {
+        sv_render(&state);
+    }
+    k_mutex_unlock(&helper_lock);
+#else
     sv_render(&state);
+#endif
     lv_obj_invalidate(canvas);
 }
+
+#if IS_ENABLED(CONFIG_MIRYOKU_STRATA_HELPER)
+static void helper_work_cb(struct k_work *work) {
+    redraw();
+}
+
+static K_WORK_DEFINE(helper_work, helper_work_cb);
+
+void sv_helper_key(int key, int layer_index) {
+    zmk_keymap_layer_id_t layer = zmk_keymap_layer_index_to_id(layer_index);
+
+    k_mutex_lock(&helper_lock, K_FOREVER);
+    bool was_on = helper_on;
+    if (key == HLP_TOGGLE) {
+        helper_on = !helper_on;
+        if (helper_on) {
+            sv_help_reset();
+        }
+    } else if (helper_on && !sv_help_input(key)) {
+        helper_on = false;
+    }
+    bool now_on = helper_on;
+    k_mutex_unlock(&helper_lock);
+
+    if (now_on && !was_on) {
+        zmk_keymap_layer_activate(layer);
+    } else if (!now_on) {
+        /* Also if the layer was somehow on without the helper. */
+        zmk_keymap_layer_deactivate(layer);
+    }
+    k_work_submit_to_queue(zmk_display_work_q(), &helper_work);
+}
+#endif
 
 /* Battery (both halves) */
 

@@ -13,5 +13,16 @@ extern const struct sv_icon sv_icon_logo_tall;
 extern const struct sv_icon sv_icon_logo_mid;
 extern const struct sv_icon sv_icon_logo_wide;
 
-/* 5x7 font, ASCII 32..127; each row's bit 4 is the leftmost pixel. */
-extern const uint8_t sv_font5x7[96][7];
+/* 5x7 font (8 rows, for descenders), indexed by character code; each
+ * row's bit 4 is the leftmost pixel. Control codes hold symbols: */
+#define SV_SYM_OPT "\001"
+#define SV_SYM_SHIFT "\002"
+#define SV_SYM_CMD "\003"
+#define SV_SYM_CTRL "\004"
+#define SV_SYM_UP "\005"
+#define SV_SYM_DOWN "\006"
+#define SV_SYM_ENTER "\007"
+#define SV_SYM_LEFT "\016"
+#define SV_SYM_RIGHT "\017"
+#define SV_SYM_BKSP "\020"
+extern const uint8_t sv_font[128][8];
