@@ -248,12 +248,14 @@ static void draw_battery(const struct sv_state *state) {
         sv_text(peer_start, y, peer, scale);
     }
 
-    /* Colemak: a small dot, centred between the two percentages (or just
-     * after a lone one), left out if it would touch them. */
+    /* Colemak: a small dot, centred between the two percentages, or with a
+     * lone (centred) one at the right edge of the row; left out if it would
+     * touch the text. */
     if (state->colemak) {
         int dot = 2 * scale;
-        int dot_x = state->peer ? (own_end + peer_start - dot) / 2 : own_end + 2 * scale;
-        if (dot_x >= own_end + 2 && dot_x + dot <= peer_start - 2) {
+        int dot_x = state->peer ? (own_end + peer_start - dot) / 2 : SV_WIDTH - margin - dot;
+        int limit = state->peer ? peer_start - 2 : SV_WIDTH - margin;
+        if (dot_x >= own_end + 2 && dot_x + dot <= limit) {
             sv_rect(dot_x, y + (7 * scale - dot) / 2, dot, dot);
         }
     }
